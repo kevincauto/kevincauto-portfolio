@@ -13,6 +13,7 @@ export type GalmanProperty = {
   city: string
   state: string
   zip: string
+  county: string
   url: string
   laundry: LaundryPolicy
   sharedLaundry: boolean
@@ -41,6 +42,7 @@ export type UnitRecord = ParsedUnit & {
   city: string
   state: string
   zip: string
+  county: string
   region: Region
   lat: number | null
   lng: number | null

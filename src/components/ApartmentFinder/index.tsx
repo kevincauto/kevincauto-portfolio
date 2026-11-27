@@ -6,12 +6,14 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { laundryLabel } from '@/lib/galman/laundry'
 import { unitSpecial } from '@/lib/galman/specials'
 import { onsiteListingUrl } from '@/lib/onsite/listingUrl'
+import { adSkillFilename, toAdSkill } from '@/lib/galman/adSkill'
 import type { PropertyRecord, UnitsResponse } from '@/lib/galman/types'
 import {
   activeFilterCount,
   applyQuery,
   bedsLabel,
   countsByProperty,
+  COUNTIES,
   defaultDir,
   defaultFilters,
   dirLabel,
@@ -187,6 +189,10 @@ export default function ApartmentFinder() {
   const visible = useMemo(() => (data ? applyQuery(data.units, filters) : []), [data, filters])
   const summary = useMemo(() => summarize(visible), [visible])
   const propertyCounts = useMemo(() => (data ? countsByProperty(data.units, filters) : new Map<string, number>()), [data, filters])
+  const counties = useMemo(() => {
+    const present = new Set(data?.units.map((unit) => unit.county))
+    return COUNTIES.filter((county) => present.has(county))
+  }, [data])
 
   const mapProperties = useMemo(() => {
     const groups = new Map<string, ListedUnit[]>()
@@ -214,6 +220,7 @@ export default function ApartmentFinder() {
     const picked = visible.filter((unit) => selected.has(unitKey(unit)))
     return picked.length ? picked : visible
   }, [visible, selected])
+  const picked = useMemo(() => visible.filter((unit) => selected.has(unitKey(unit))), [visible, selected])
   const usingSelection = chosen !== visible && chosen.length > 0 && chosen.length !== visible.length
 
   async function refresh() {
@@ -252,6 +259,25 @@ export default function ApartmentFinder() {
     URL.revokeObjectURL(url)
   }
 
+  async function downloadAdSkill() {
+    if (!picked.length) return
+    const markdown = toAdSkill(picked)
+    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = adSkillFilename(picked)
+    link.click()
+    URL.revokeObjectURL(url)
+    const saved = picked.length === 1 ? 'Marketplace skill downloaded' : `Downloaded ${picked.length} marketplace skills`
+    try {
+      await navigator.clipboard.writeText(markdown)
+      setNotice(picked.length === 1 ? 'Marketplace skill copied' : `Copied ${picked.length} marketplace skills`)
+    } catch {
+      setNotice(saved)
+    }
+  }
+
   function shareSearch() {
     const query = filtersToQuery(filters)
     const url = `${window.location.origin}${pathname}${query ? `?${query}` : ''}`
@@ -263,6 +289,15 @@ export default function ApartmentFinder() {
       ...current,
       beds: current.beds.includes(bed) ? current.beds.filter((value) => value !== bed) : [...current.beds, bed].sort(),
     }))
+  }
+
+  function toggleCounty(county: string) {
+    setFilters((current) => {
+      const selected = current.counties.includes(county)
+        ? current.counties.filter((value) => value !== county)
+        : [...current.counties, county]
+      return { ...current, counties: COUNTIES.filter((value) => selected.includes(value)) }
+    })
   }
 
   function toggleFavorites() {
@@ -429,6 +464,9 @@ export default function ApartmentFinder() {
               onClick={() => copyText(toClientText(chosen, filters), usingSelection ? `Copied ${chosen.length} selected` : 'List copied')}
             >
               {usingSelection ? `Copy ${chosen.length} for client` : 'Copy list for client'}
+            </button>
+            <button type="button" className={styles.button} disabled={!picked.length} onClick={downloadAdSkill}>
+              {picked.length > 1 ? `Ad skill (${picked.length})` : 'Ad skill'}
             </button>
             <button type="button" className={`${styles.button} ${styles.buttonPrimary}`} onClick={refresh} disabled={refreshing}>
               {refreshing ? 'Refreshing…' : 'Refresh'}
@@ -683,6 +721,22 @@ export default function ApartmentFinder() {
                     onClick={() => setFilters((current) => ({ ...current, region: value }))}
                   >
                     {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className={styles.group}>
+              <span className={styles.label}>County</span>
+              <div className={`${styles.segment} ${styles.counties}`}>
+                {counties.map((county) => (
+                  <button
+                    type="button"
+                    key={county}
+                    aria-pressed={filters.counties.includes(county)}
+                    onClick={() => toggleCounty(county)}
+                  >
+                    {county}
                   </button>
                 ))}
               </div>
@@ -1089,6 +1143,13 @@ function ActiveChips({
       key: 'region',
       label: filters.region === 'city' ? 'Philadelphia' : 'Suburbs',
       clear: () => onChange((current) => ({ ...current, region: 'all' })),
+    })
+  }
+  for (const county of filters.counties) {
+    chips.push({
+      key: `county-${county}`,
+      label: `${county} County`,
+      clear: () => onChange((current) => ({ ...current, counties: current.counties.filter((value) => value !== county) })),
     })
   }
   if (filters.q.trim()) chips.push({ key: 'q', label: filters.q.trim(), clear: () => onChange((current) => ({ ...current, q: '' })) })

@@ -365,6 +365,14 @@
   gap: 6px;
 }
 
+.counties {
+  flex-wrap: wrap;
+}
+
+.counties button {
+  flex: 0 0 auto;
+}
+
 .segment button {
   flex: 1;
   border-radius: 9px;

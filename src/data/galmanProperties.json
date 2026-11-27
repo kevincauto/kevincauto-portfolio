@@ -12,6 +12,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19119",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/265-flats/",
     "laundry": "unit",
     "sharedLaundry": true
@@ -29,6 +30,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19111",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/algon-flats/",
     "laundry": "unit",
     "sharedLaundry": false
@@ -46,6 +48,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19119",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/canterbury-apartments/",
     "laundry": "all",
     "sharedLaundry": false
@@ -63,6 +66,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19150",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/chestnut-terrace/",
     "laundry": "none",
     "sharedLaundry": false
@@ -80,6 +84,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19111",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/coventry-apartments/",
     "laundry": "none",
     "sharedLaundry": true
@@ -97,6 +102,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19128",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/donna-court/",
     "laundry": "all",
     "sharedLaundry": false
@@ -114,6 +120,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19128",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/dupont-towers/",
     "laundry": "unit",
     "sharedLaundry": true
@@ -131,6 +138,7 @@
     "city": "Reading",
     "state": "PA",
     "zip": "19606",
+    "county": "Berks",
     "url": "https://galmangroup.com/property/exeter-village/",
     "laundry": "all",
     "sharedLaundry": false
@@ -148,6 +156,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19116",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/forest-station/",
     "laundry": "unit",
     "sharedLaundry": false
@@ -165,6 +174,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19111",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/gail-court-apartments/",
     "laundry": "unit",
     "sharedLaundry": false
@@ -182,6 +192,7 @@
     "city": "Lafayette Hill",
     "state": "PA",
     "zip": "19444",
+    "county": "Montgomery",
     "url": "https://galmangroup.com/property/green-valley-manor/",
     "laundry": "all",
     "sharedLaundry": false
@@ -199,6 +210,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19116",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/hampton-gardens/",
     "laundry": "none",
     "sharedLaundry": false
@@ -216,6 +228,7 @@
     "city": "Pottstown",
     "state": "PA",
     "zip": "19464",
+    "county": "Montgomery",
     "url": "https://galmangroup.com/property/hillside-apartments/",
     "laundry": "unit",
     "sharedLaundry": false
@@ -233,6 +246,7 @@
     "city": "Bensalem",
     "state": "PA",
     "zip": "19020",
+    "county": "Bucks",
     "url": "https://galmangroup.com/property/knightsbridge/",
     "laundry": "unit",
     "sharedLaundry": false
@@ -250,6 +264,7 @@
     "city": "Yeadon",
     "state": "PA",
     "zip": "19050",
+    "county": "Delaware",
     "url": "https://galmangroup.com/property/lansdowne-station/",
     "laundry": "all",
     "sharedLaundry": false
@@ -267,6 +282,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19128",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/leverington-court/",
     "laundry": "none",
     "sharedLaundry": false
@@ -284,6 +300,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19116",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/lions-gate-apartments/",
     "laundry": "unit",
     "sharedLaundry": false
@@ -301,6 +318,7 @@
     "city": "Flourtown",
     "state": "PA",
     "zip": "19031",
+    "county": "Montgomery",
     "url": "https://galmangroup.com/property/lolas-place/",
     "laundry": "all",
     "sharedLaundry": false
@@ -318,6 +336,7 @@
     "city": "Pottstown",
     "state": "PA",
     "zip": "19465",
+    "county": "Montgomery",
     "url": "https://galmangroup.com/property/millstone-village/",
     "laundry": "unit",
     "sharedLaundry": false
@@ -335,6 +354,7 @@
     "city": "Narberth",
     "state": "PA",
     "zip": "19072",
+    "county": "Montgomery",
     "url": "https://galmangroup.com/property/montgomery-court/",
     "laundry": "unit",
     "sharedLaundry": true
@@ -352,6 +372,7 @@
     "city": "Conshohocken",
     "state": "PA",
     "zip": "19428",
+    "county": "Montgomery",
     "url": "https://galmangroup.com/property/north-lane-apartments/",
     "laundry": "unit",
     "sharedLaundry": false
@@ -369,6 +390,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19111",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/pine-manor/",
     "laundry": "none",
     "sharedLaundry": false
@@ -386,6 +408,7 @@
     "city": "Plymouth Meeting",
     "state": "PA",
     "zip": "19462",
+    "county": "Montgomery",
     "url": "https://galmangroup.com/property/plymouth-flats/",
     "laundry": "all",
     "sharedLaundry": false
@@ -403,6 +426,7 @@
     "city": "Stowe",
     "state": "PA",
     "zip": "19464",
+    "county": "Montgomery",
     "url": "https://galmangroup.com/property/pottsgrove-townhomes/",
     "laundry": "unit",
     "sharedLaundry": false
@@ -420,6 +444,7 @@
     "city": "Willow Grove",
     "state": "PA",
     "zip": "19090",
+    "county": "Montgomery",
     "url": "https://galmangroup.com/property/regency-towers/",
     "laundry": "unit",
     "sharedLaundry": false
@@ -437,6 +462,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19128",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/ridge-court/",
     "laundry": "none",
     "sharedLaundry": false
@@ -454,6 +480,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19128",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/ridgeview-apartments/",
     "laundry": "none",
     "sharedLaundry": false
@@ -471,6 +498,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19128",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/rock-hill-apartments/",
     "laundry": "unit",
     "sharedLaundry": false
@@ -488,6 +516,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19119",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/sedgwick-station/",
     "laundry": "all",
     "sharedLaundry": false
@@ -505,6 +534,7 @@
     "city": "Royersford",
     "state": "PA",
     "zip": "19468",
+    "county": "Montgomery",
     "url": "https://galmangroup.com/property/spruce-court-apartments/",
     "laundry": "unit",
     "sharedLaundry": true
@@ -522,6 +552,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19150",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/stenton-plaza/",
     "laundry": "none",
     "sharedLaundry": true
@@ -539,6 +570,7 @@
     "city": "Yardley",
     "state": "PA",
     "zip": "19067",
+    "county": "Bucks",
     "url": "https://galmangroup.com/property/the-edge-at-yardley/",
     "laundry": "all",
     "sharedLaundry": false
@@ -556,6 +588,7 @@
     "city": "Jenkintown",
     "state": "PA",
     "zip": "19046",
+    "county": "Montgomery",
     "url": "https://galmangroup.com/property/the-flats-at-jenkintown/",
     "laundry": "all",
     "sharedLaundry": false
@@ -573,6 +606,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19119",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/the-mccallum/",
     "laundry": "all",
     "sharedLaundry": false
@@ -590,6 +624,7 @@
     "city": "Jenkintown",
     "state": "PA",
     "zip": "19046",
+    "county": "Montgomery",
     "url": "https://galmangroup.com/property/plaza-apartments/",
     "laundry": "none",
     "sharedLaundry": false
@@ -607,6 +642,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19128",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/the-ridge-apartments/",
     "laundry": "all",
     "sharedLaundry": false
@@ -624,6 +660,7 @@
     "city": "King of Prussia",
     "state": "PA",
     "zip": "19406",
+    "county": "Montgomery",
     "url": "https://galmangroup.com/property/valley-forge-towers/",
     "laundry": "none",
     "sharedLaundry": false
@@ -641,6 +678,7 @@
     "city": "Philadelphia",
     "state": "PA",
     "zip": "19131",
+    "county": "Philadelphia",
     "url": "https://galmangroup.com/property/westfield-apartments/",
     "laundry": "all",
     "sharedLaundry": false

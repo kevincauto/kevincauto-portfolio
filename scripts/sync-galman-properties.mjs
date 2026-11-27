@@ -244,6 +244,7 @@ async function main() {
       if (kept) {
         property.laundry = kept.laundry
         property.sharedLaundry = Boolean(kept.sharedLaundry)
+        if (kept.county) property.county = kept.county
       }
       seen.set(slug, property)
       console.log(

@@ -100,6 +100,7 @@ async function loadProperty(
           city: property.city,
           state: property.state,
           zip: property.zip,
+          county: property.county,
           region: property.region,
           lat: property.lat,
           lng: property.lng,

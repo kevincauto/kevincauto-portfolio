@@ -22,6 +22,7 @@ function unit(overrides: Partial<UnitRecord>): UnitRecord {
     city: 'Plymouth Meeting',
     state: 'PA',
     zip: '19462',
+    county: 'Montgomery',
     region: 'suburbs',
     lat: 40.1118,
     lng: -75.3241,
@@ -59,6 +60,7 @@ const units = [
     slug: 'algon-flats',
     propertyName: 'Algon Flats',
     city: 'Philadelphia',
+    county: 'Philadelphia',
     lat: 40.05,
     lng: -75.05,
     availableDate: '2027-03-01',
@@ -80,6 +82,8 @@ describe('filtersFromSearchParams', () => {
     expect(filtersFromSearchParams(new URLSearchParams('props=hampton-gardens')).favorites).toBe(false)
     expect(filtersToQuery(defaultFilters)).toBe('')
     expect(filtersToQuery({ ...defaultFilters, favorites: false })).toBe('fav=0')
+    expect(filtersFromSearchParams(new URLSearchParams('county=Montgomery,Nope')).counties).toEqual(['Montgomery'])
+    expect(filtersToQuery({ ...defaultFilters, favorites: false, counties: ['Bucks'] })).toBe('county=Bucks&fav=0')
   })
 })
 
@@ -95,6 +99,14 @@ describe('applyQuery', () => {
     expect(near.map((unit) => unit.unit)).toEqual(['A1'])
     expect(near[0].distance).not.toBeNull()
     expect(near[0].distance as number).toBeLessThan(0.2)
+  })
+
+  it('filters by county', () => {
+    const bucks = applyQuery(
+      [...units, unit({ unitId: 'edge', unit: 'Y1', slug: 'the-edge-at-yardley', county: 'Bucks', city: 'Yardley' })],
+      filters({ counties: ['Bucks'] })
+    )
+    expect(bucks.map((item) => item.unit)).toEqual(['Y1'])
   })
 
   it('divides rent by bedroom count and leaves studios blank', () => {

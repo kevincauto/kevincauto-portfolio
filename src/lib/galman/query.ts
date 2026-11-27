@@ -16,6 +16,7 @@ export type Filters = {
   sqft: number | null
   by: string
   region: 'all' | 'city' | 'suburbs'
+  counties: string[]
   props: string[]
   q: string
   sort: SortKey
@@ -39,6 +40,8 @@ export type ListedUnit = UnitRecord & {
   inUnitLaundry: boolean
 }
 
+export const COUNTIES = ['Philadelphia', 'Montgomery', 'Bucks', 'Delaware', 'Berks'] as const
+
 export const DEFAULT_PROPERTIES = [
   'green-valley-manor',
   'montgomery-court',
@@ -56,6 +59,7 @@ export const defaultFilters: Filters = {
   sqft: null,
   by: '',
   region: 'all',
+  counties: [],
   props: [],
   q: '',
   sort: 'rent',
@@ -101,6 +105,10 @@ export function filtersFromSearchParams(params: URLSearchParams): Filters {
     sqft: num(params.get('sqft')),
     by: /^\d{4}-\d{2}-\d{2}$/.test(params.get('by') || '') ? params.get('by') || '' : '',
     region: region === 'city' || region === 'suburbs' ? region : 'all',
+    counties: (params.get('county') || '')
+      .split(',')
+      .map((county) => county.trim())
+      .filter((county) => (COUNTIES as readonly string[]).includes(county)),
     props: explicitProps ? (rawProps || '').split(',').map((slug) => slug.trim()).filter(Boolean) : [],
     q: params.get('q') || '',
     sort: isSort(sort) ? sort : 'rent',
@@ -125,6 +133,7 @@ export function filtersToQuery(filters: Filters): string {
   if (filters.sqft != null) params.set('sqft', String(filters.sqft))
   if (filters.by) params.set('by', filters.by)
   if (filters.region !== 'all') params.set('region', filters.region)
+  if (filters.counties.length) params.set('county', filters.counties.join(','))
   if (filters.props.length) params.set('props', filters.props.join(','))
   if (filters.q.trim()) params.set('q', filters.q.trim())
   if (filters.sort !== 'rent') params.set('sort', filters.sort)
@@ -155,6 +164,7 @@ export function activeFilterCount(filters: Filters): number {
   if (filters.sqft != null) count += 1
   if (filters.by) count += 1
   if (filters.region !== 'all') count += 1
+  if (filters.counties.length) count += 1
   if (filters.props.length) count += 1
   if (filters.q.trim()) count += 1
   if (filters.lat != null && filters.lng != null) count += 1
@@ -253,6 +263,7 @@ export function matches(unit: ListedUnit, filters: Filters): boolean {
   if (filters.sqft != null && (unit.sqft == null || unit.sqft < filters.sqft)) return false
   if (filters.by && (!unit.availableDate || unit.availableDate > filters.by)) return false
   if (filters.region !== 'all' && unit.region !== filters.region) return false
+  if (filters.counties.length && !filters.counties.includes(unit.county)) return false
   if (filters.favorites && !DEFAULT_PROPERTIES.includes(unit.slug)) return false
   if (filters.props.length && !filters.props.includes(unit.slug)) return false
   if (hasLocation(filters) && (unit.distance == null || unit.distance > filters.radius + 0.001)) return false
@@ -263,6 +274,7 @@ export function matches(unit: ListedUnit, filters: Filters): boolean {
       unit.propertyName,
       unit.address,
       unit.city,
+      unit.county,
       unit.unit,
       unit.floorPlan,
       unit.floorplanDescription,
@@ -375,6 +387,7 @@ export function toCsv(units: ListedUnit[]): string {
     'City',
     'State',
     'Zip',
+    'County',
     'Region',
     'Unit',
     'Floor plan',
@@ -404,6 +417,7 @@ export function toCsv(units: ListedUnit[]): string {
         unit.city,
         unit.state,
         unit.zip,
+        unit.county,
         unit.region === 'city' ? 'Philadelphia' : 'Suburbs',
         unit.unit,
         unit.floorPlan,
@@ -451,6 +465,7 @@ export function toClientText(units: ListedUnit[], filters: Filters): string {
   if (filters.by) bits.push(`available by ${formatDate(filters.by)}`)
   if (filters.q.trim()) bits.push(`matching "${filters.q.trim()}"`)
   if (filters.laundry) bits.push('in-unit laundry')
+  if (filters.counties.length) bits.push(filters.counties.map((county) => `${county} County`).join(' or '))
   if (filters.favorites) bits.push('favorites')
   if (bits.length) lines.push(bits.join(' · '))
   lines.push(`${units.length} unit${units.length === 1 ? '' : 's'}`, '')
@@ -470,7 +485,9 @@ export function toClientText(units: ListedUnit[], filters: Filters): string {
   for (const group of groups) {
     const first = group[0]
     const cityLine = [first.city, first.state].filter(Boolean).join(', ')
-    const place = [first.address, [cityLine, first.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+    const place = [first.address, [cityLine, first.zip].filter(Boolean).join(' '), first.county ? `${first.county} County` : '']
+      .filter(Boolean)
+      .join(', ')
     const distance = first.distance == null ? '' : ` · ${first.distance.toFixed(1)} mi`
     lines.push(`${first.propertyName}${distance}`)
     if (place) lines.push(place)
