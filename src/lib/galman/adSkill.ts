@@ -19,6 +19,8 @@ type CommunityProfile = {
 const bySlug = new Map((communities as CommunityProfile[]).map((community) => [community.slug, community]))
 
 const LEASE_MONTHS = 12
+const MARKETPLACE_BLANK = '\u2800'
+const MARKETPLACE_RULE = '\u2501'.repeat(18)
 
 function cents(value: number): string {
   return value.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -120,7 +122,7 @@ function unitFacts(unit: ListedUnit, community: CommunityProfile | undefined): s
   const place = [unit.address, unit.city, unit.state, unit.zip].filter(Boolean).join(', ')
   return [
     '## Unit',
-    `- Community name (do not put this in the headline unless the user asks): ${unit.propertyName}`,
+    `- Community name (do not mention this name anywhere in the advertisement): ${unit.propertyName}`,
     `- Address: ${place}`,
     `- County: ${unit.county} County, Pennsylvania`,
     `- Unit number: ${unit.unit || 'Unknown'}`,
@@ -187,7 +189,7 @@ function oneSkill(unit: ListedUnit): string {
   const community = bySlug.get(unit.slug)
   return `---
 name: apartment-marketplace-ad-generator
-description: Write one Facebook Marketplace rental ad for ${unit.propertyName} unit ${unit.unit || 'this home'} using only the confirmed facts in this document.
+description: Write one Facebook Marketplace rental ad for this unit using only the confirmed facts in this document. Do not mention the community name.
 ---
 
 # Confirmed listing facts
@@ -225,6 +227,8 @@ Write one Facebook Marketplace ad for this unit. It should attract qualified ren
 
 Do not mention roommates or divide the rent by the bedroom count. This is a listing for the entire apartment.
 
+Do not mention the apartment community name anywhere in the advertisement, including the headline, opening, amenities, or location. Describe the home by its city, address, and features. If the website overview uses the community name, leave that name out.
+
 ## Accuracy
 
 Priority when sources disagree:
@@ -240,7 +244,7 @@ Omit unknown details. Never invent pricing. Use the 650 credit score and 3× bas
 
 ## Headline
 
-Include the bedroom count, the actual city, and one or two confirmed selling points. One or two emojis are enough. Do not put the community name in the headline.
+Include the bedroom count, the actual city, and one or two confirmed selling points. One or two emojis are enough. Do not put the community name in the headline or anywhere else in the ad.
 
 ## Pricing
 
@@ -252,11 +256,43 @@ When a concession is confirmed, show the base rent, the concession in the listin
 
 Always end the pricing portion of the ad with: pricing and availability are subject to change, and additional fees may apply. Do not invent a deadline.
 
+## Formatting
+
+Facebook Marketplace strips ordinary blank lines and does not render Markdown. Format every advertisement as plain text. Insert the characters shown below. Do not write "U+2800", "U+2501", a backslash escape, or the words "blank line" in the ad.
+
+For vertical spacing, put only this character on a line that would otherwise be empty:
+
+${MARKETPLACE_BLANK}
+
+Use that spacer between the headline, introduction, pricing, sections, disclaimer, call to action, and signature blocks. Do not put a spacer between individual features inside one section.
+
+For a section heading, do not use asterisks or any other Markdown. Write the heading in uppercase, with a divider of exactly 18 heavy horizontal lines above it and below it:
+
+${MARKETPLACE_BLANK}
+${MARKETPLACE_RULE}
+APARTMENT FEATURES
+${MARKETPLACE_RULE}
+${MARKETPLACE_BLANK}
+🛏️ 1 bedroom | 1 bathroom | 700 sq. ft.
+🚪 Private entrance
+🧺 In-unit washer and dryer
+${MARKETPLACE_BLANK}
+${MARKETPLACE_RULE}
+COMMUNITY AMENITIES
+${MARKETPLACE_RULE}
+${MARKETPLACE_BLANK}
+💪 Fitness center
+🎱 Game lounge
+
+That example shows the pattern only. Do not copy its rooms, size, or amenities into an ad unless the confirmed facts include them.
+
+Start each feature, amenity, location note, and qualification with one relevant emoji. Do not use dashes, numbers, asterisks, or bullet characters as list markers. Combine closely related facts on one line when that stays easy to scan. Keep the headline, introduction, price, disclaimer, and call to action as plain sentences, separated with the spacer character. Vary the headline, opening, feature order, and call to action. Keep this spacing and section pattern in every ad.
+
 ## Body
 
 Write a short opening of one to three sentences that does not merely repeat the headline.
 
-Then use short sections, in an order you may vary:
+Then cover these subjects, in an order you may vary. In the advertisement, format them with the dividers and emoji lines above, not with dashes:
 
 - Apartment features confirmed for this unit, including bedrooms, bathrooms, and square footage when known
 - Community amenities that are actually confirmed
@@ -272,19 +308,19 @@ The community website overview may contain audience language such as "young prof
 
 ## Signature
 
-End every ad with this block, with the brokerage name and office number at least as prominent as the agent name and cell number:
+End every ad with this block. Separate the agent lines, the brokerage lines, and the Equal Housing Opportunity line with the spacer character. Keep the brokerage name and office number at least as prominent as the agent name and cell number. Do not add asterisks or dividers around these lines.
 
 Kevin Cauto | PA Licensed Real Estate Salesperson
 Cell: 267-566-5301
-
+${MARKETPLACE_BLANK}
 EveryHome Realty, Inc.
 Office: 215-699-5555
-
+${MARKETPLACE_BLANK}
 Equal Housing Opportunity.
 
 Do not imply that the agent owns or manages the community.
 
 ## Output
 
-Return only the finished advertisement, ready to paste into Facebook Marketplace. Do not include research notes, citations, calculations, or placeholders.
+Return only the finished advertisement, ready to paste into Facebook Marketplace. Section headings are uppercase plain text between two dividers of 18 heavy horizontal lines. Spacer lines contain only the Braille blank character shown above. List lines start with an emoji. Do not use Markdown asterisks, hash headings, dash bullets, or ordinary empty lines. Do not include research notes, citations, calculations, or placeholders.
 `
