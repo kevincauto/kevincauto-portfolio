@@ -5,6 +5,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { laundryLabel } from '@/lib/galman/laundry'
 import { parkingLabel } from '@/lib/galman/parking'
+import { petsLabel } from '@/lib/galman/pets'
 import { unitSpecial } from '@/lib/galman/specials'
 import { onsiteListingUrl } from '@/lib/onsite/listingUrl'
 import { adSkillFilename, toAdSkill } from '@/lib/galman/adSkill'
@@ -959,6 +960,7 @@ export default function ApartmentFinder() {
                       <th>Special</th>
                       <SortHeader label="Available" sort="available" filters={filters} onSort={sortBy} />
                       <th>Laundry</th>
+                      <th title="Whether pets are allowed">Pets</th>
                       <th title="Free off-street parking">Parking</th>
                       <SortHeader label="Sq ft" sort="sqft" filters={filters} onSort={sortBy} />
                       <th>Unit</th>
@@ -972,7 +974,7 @@ export default function ApartmentFinder() {
                       const key = unitKey(unit)
                       const available = formatDate(unit.availableDate)
                       const open = openRows.has(key)
-                      const columns = located ? 17 : 16
+                      const columns = located ? 18 : 17
                       const special = unitSpecial(unit.description)
                       const canExpand = Boolean(unit.description || unit.floorPlan)
                       return (
@@ -1036,6 +1038,9 @@ export default function ApartmentFinder() {
                             <td className={special ? styles.special : styles.num}>{special ? 'Yes' : 'No'}</td>
                             <td className={available === 'Now' ? styles.now : styles.num}>{available}</td>
                             <td className={unit.inUnitLaundry ? styles.now : styles.num}>{laundryLabel(unit.inUnitLaundry, unit.sharedLaundry)}</td>
+                            <td className={unit.pets === 'yes' ? styles.now : styles.num} title={unit.petsNote || undefined}>
+                              {petsLabel(unit.pets)}
+                            </td>
                             <td className={unit.parking === 'free' ? styles.now : styles.num} title={unit.parkingNote || undefined}>
                               {parkingLabel(unit.parking)}
                             </td>
@@ -1410,6 +1415,7 @@ function CardList({
                         ? ''
                         : ` · ${laundryLabel(unit.inUnitLaundry, unit.sharedLaundry)}`}
                       {unit.parking === 'free' ? ' · Free parking' : unit.parking === 'paid' ? ' · Paid parking' : ''}
+                      {unit.pets === 'yes' ? ' · Pets' : unit.pets === 'cats' ? ' · Cats' : ' · Some pets'}
                     </div>
                     {unit.description && <div className={styles.unitDesc}>{unit.description}</div>}
                   </div>

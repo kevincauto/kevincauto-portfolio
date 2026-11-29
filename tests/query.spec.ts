@@ -31,6 +31,8 @@ function unit(overrides: Partial<UnitRecord>): UnitRecord {
     sharedLaundry: false,
     parking: 'unknown',
     parkingNote: '',
+    pets: 'yes',
+    petsNote: '',
     ...overrides,
   }
 }

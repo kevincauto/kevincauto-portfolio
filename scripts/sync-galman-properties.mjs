@@ -247,6 +247,8 @@ async function main() {
         if (kept.county) property.county = kept.county
         if (kept.parking) property.parking = kept.parking
         if (kept.parkingNote) property.parkingNote = kept.parkingNote
+        if (kept.pets) property.pets = kept.pets
+        if (kept.petsNote) property.petsNote = kept.petsNote
       }
       seen.set(slug, property)
       console.log(

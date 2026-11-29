@@ -1,6 +1,7 @@
 import { milesBetween } from '@/lib/geo'
 import { laundryLabel, unitHasInUnitLaundry } from '@/lib/galman/laundry'
 import { parkingLabel } from '@/lib/galman/parking'
+import { petsLabel } from '@/lib/galman/pets'
 import { netEffectiveRent, unitSpecial } from '@/lib/galman/specials'
 import { onsiteListingUrl } from '@/lib/onsite/listingUrl'
 import type { UnitRecord } from '@/lib/galman/types'
@@ -282,6 +283,8 @@ export function matches(unit: ListedUnit, filters: Filters): boolean {
       unit.description,
       unit.parkingNote,
       unit.parking === 'free' ? 'free off-street parking' : '',
+      unit.petsNote,
+      unit.pets === 'cats' ? 'cats only' : 'pets',
     ]
       .join(' ')
       .toLowerCase()
@@ -404,6 +407,7 @@ export function toCsv(units: ListedUnit[]): string {
     '$/Bedroom',
     '$/Sq Ft',
     'Laundry',
+    'Pets',
     'Free off-street parking',
     'Available',
     'Move in by',
@@ -435,6 +439,7 @@ export function toCsv(units: ListedUnit[]): string {
         unit.pricePerBedroom == null ? '' : unit.pricePerBedroom.toFixed(2),
         unit.pricePerSqft == null ? '' : unit.pricePerSqft.toFixed(2),
         laundryLabel(unit.inUnitLaundry, unit.sharedLaundry),
+        petsLabel(unit.pets),
         parkingLabel(unit.parking),
         unit.availableDate,
         unit.maxMoveIn ?? '',
@@ -506,13 +511,14 @@ export function toClientText(units: ListedUnit[], filters: Filters): string {
         .join(' · ')
       const laundry = unit.inUnitLaundry ? ' · in-unit laundry' : ''
       const parking = unit.parking === 'free' ? ' · free off-street parking' : unit.parking === 'paid' ? ' · paid parking' : ''
+      const pets = unit.pets === 'yes' ? ' · pets welcome' : unit.pets === 'cats' ? ' · cats only' : ' · pets in select homes'
       const special = unitSpecial(unit.description)
       const deal = special ? ` · ${special.label}` : ''
       const net =
         unit.netEffective === unit.rent
           ? ''
           : ` · net ${money(unit.netEffective)}${unit.beds != null && unit.beds > 0 ? ` (${money(unit.netPerBedroom)}/bed)` : ''}`
-      lines.push(`• ${unit.unit || 'Unit'} · ${size} · ${money(unit.rent)}${deal}${net}${laundry}${parking} · available ${formatDate(unit.availableDate)}`)
+      lines.push(`• ${unit.unit || 'Unit'} · ${size} · ${money(unit.rent)}${deal}${net}${laundry}${parking}${pets} · available ${formatDate(unit.availableDate)}`)
       if (unit.description) lines.push(`  ${unit.description}`)
     }
     lines.push(first.galmanUrl, onsiteListingUrl(first.propertyId), '')

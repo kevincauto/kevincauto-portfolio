@@ -32,6 +32,8 @@ function unit(overrides: Partial<UnitRecord>): UnitRecord {
     sharedLaundry: false,
     parking: 'unknown',
     parkingNote: 'A parking permit is required. Galman does not say the lot is free.',
+    pets: 'yes',
+    petsNote: 'Pet friendly. Restrictions apply.',
     ...overrides,
   }
 }

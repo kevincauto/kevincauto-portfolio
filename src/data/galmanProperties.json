@@ -17,7 +17,9 @@
     "laundry": "unit",
     "sharedLaundry": true,
     "parking": "unknown",
-    "parkingNote": "Galman lists off-street parking and does not say it is free."
+    "parkingNote": "Galman lists off-street parking and does not say it is free.",
+    "pets": "yes",
+    "petsNote": "Pets welcome. Breed and weight restrictions apply."
   },
   {
     "slug": "algon-flats",
@@ -37,7 +39,9 @@
     "laundry": "unit",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists on-site parking and does not say it is free."
+    "parkingNote": "Galman lists on-site parking and does not say it is free.",
+    "pets": "yes",
+    "petsNote": "Cats and dogs are welcome."
   },
   {
     "slug": "canterbury-apartments",
@@ -57,7 +61,9 @@
     "laundry": "all",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists designated garages and does not say they are free."
+    "parkingNote": "Galman lists designated garages and does not say they are free.",
+    "pets": "some",
+    "petsNote": "Galman says the community is pet friendly in select homes."
   },
   {
     "slug": "chestnut-terrace",
@@ -77,7 +83,9 @@
     "laundry": "none",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman does not say whether off-street parking is free."
+    "parkingNote": "Galman does not say whether off-street parking is free.",
+    "pets": "some",
+    "petsNote": "Pets are welcome in selected apartments."
   },
   {
     "slug": "coventry-apartments",
@@ -97,7 +105,9 @@
     "laundry": "none",
     "sharedLaundry": true,
     "parking": "unknown",
-    "parkingNote": "Galman does not say whether off-street parking is free."
+    "parkingNote": "Galman does not say whether off-street parking is free.",
+    "pets": "cats",
+    "petsNote": "Cats are allowed. Dogs are not listed."
   },
   {
     "slug": "donna-court",
@@ -117,7 +127,9 @@
     "laundry": "all",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman does not say whether off-street parking is free."
+    "parkingNote": "Galman does not say whether off-street parking is free.",
+    "pets": "yes",
+    "petsNote": "Cats and dogs are welcome."
   },
   {
     "slug": "dupont-towers",
@@ -137,7 +149,9 @@
     "laundry": "unit",
     "sharedLaundry": true,
     "parking": "free",
-    "parkingNote": "One free assigned space in a gated lot."
+    "parkingNote": "One free assigned space in a gated lot.",
+    "pets": "cats",
+    "petsNote": "Cats are allowed. Dogs are not listed."
   },
   {
     "slug": "exeter-village",
@@ -157,7 +171,9 @@
     "laundry": "all",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists a garage and carports and does not say they are free."
+    "parkingNote": "Galman lists a garage and carports and does not say they are free.",
+    "pets": "yes",
+    "petsNote": "Pet friendly."
   },
   {
     "slug": "forest-station",
@@ -177,7 +193,9 @@
     "laundry": "unit",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman does not say whether off-street parking is free."
+    "parkingNote": "Galman does not say whether off-street parking is free.",
+    "pets": "cats",
+    "petsNote": "Cats are allowed. Dogs are not listed."
   },
   {
     "slug": "gail-court-apartments",
@@ -197,7 +215,9 @@
     "laundry": "unit",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists an on-site lot and does not say it is free."
+    "parkingNote": "Galman lists an on-site lot and does not say it is free.",
+    "pets": "yes",
+    "petsNote": "Cats and small dogs under 35 pounds."
   },
   {
     "slug": "green-valley-manor",
@@ -217,7 +237,9 @@
     "laundry": "all",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists off-street parking and reserved spaces and does not say they are free."
+    "parkingNote": "Galman lists off-street parking and reserved spaces and does not say they are free.",
+    "pets": "yes",
+    "petsNote": "Dogs and cats. 45 lb weight limit."
   },
   {
     "slug": "hampton-gardens",
@@ -237,7 +259,9 @@
     "laundry": "none",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman does not say whether off-street parking is free."
+    "parkingNote": "Galman does not say whether off-street parking is free.",
+    "pets": "cats",
+    "petsNote": "Cats are allowed. Dogs are not listed."
   },
   {
     "slug": "hillside-apartments",
@@ -257,7 +281,9 @@
     "laundry": "unit",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists ample parking and does not say it is free."
+    "parkingNote": "Galman lists ample parking and does not say it is free.",
+    "pets": "cats",
+    "petsNote": "Cats are allowed. Dogs are not listed."
   },
   {
     "slug": "knightsbridge",
@@ -277,7 +303,9 @@
     "laundry": "unit",
     "sharedLaundry": false,
     "parking": "free",
-    "parkingNote": "Galman lists free on-site parking."
+    "parkingNote": "Galman lists free on-site parking.",
+    "pets": "yes",
+    "petsNote": "Cats and small dogs up to 35 lbs."
   },
   {
     "slug": "lansdowne-station",
@@ -297,7 +325,9 @@
     "laundry": "all",
     "sharedLaundry": false,
     "parking": "free",
-    "parkingNote": "Galman lists free on-site parking."
+    "parkingNote": "Galman lists free on-site parking.",
+    "pets": "cats",
+    "petsNote": "Cats are allowed. Dogs are not listed."
   },
   {
     "slug": "leverington-court",
@@ -317,7 +347,9 @@
     "laundry": "none",
     "sharedLaundry": false,
     "parking": "free",
-    "parkingNote": "Galman lists free on-site parking."
+    "parkingNote": "Galman lists free on-site parking.",
+    "pets": "yes",
+    "petsNote": "Cats and dogs are welcome."
   },
   {
     "slug": "lions-gate-apartments",
@@ -337,7 +369,9 @@
     "laundry": "unit",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists assigned and off-street parking and does not say it is free."
+    "parkingNote": "Galman lists assigned and off-street parking and does not say it is free.",
+    "pets": "yes",
+    "petsNote": "Pets welcome. 35 lb weight limit."
   },
   {
     "slug": "lolas-place",
@@ -357,7 +391,9 @@
     "laundry": "all",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists ample parking and does not say it is free."
+    "parkingNote": "Galman lists ample parking and does not say it is free.",
+    "pets": "yes",
+    "petsNote": "Dogs and cats are welcome."
   },
   {
     "slug": "millstone-village-apartments",
@@ -377,7 +413,9 @@
     "laundry": "unit",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists off-street parking and does not say it is free."
+    "parkingNote": "Galman lists off-street parking and does not say it is free.",
+    "pets": "yes",
+    "petsNote": "Pets welcome, up to two. Breed and weight restrictions, plus pet fees."
   },
   {
     "slug": "montgomery-court",
@@ -397,7 +435,9 @@
     "laundry": "unit",
     "sharedLaundry": true,
     "parking": "paid",
-    "parkingNote": "Assigned garage parking is $165 a month."
+    "parkingNote": "Assigned garage parking is $165 a month.",
+    "pets": "yes",
+    "petsNote": "Cats and dogs. About 25 to 35 lbs."
   },
   {
     "slug": "north-lane-apartments",
@@ -417,7 +457,9 @@
     "laundry": "unit",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists ample off-street parking and does not say it is free."
+    "parkingNote": "Galman lists ample off-street parking and does not say it is free.",
+    "pets": "yes",
+    "petsNote": "Pets under 45 lbs."
   },
   {
     "slug": "pine-manor",
@@ -437,7 +479,9 @@
     "laundry": "none",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman does not say whether off-street parking is free."
+    "parkingNote": "Galman does not say whether off-street parking is free.",
+    "pets": "yes",
+    "petsNote": "Cats and small dogs under 35 pounds."
   },
   {
     "slug": "plymouth-flats",
@@ -457,7 +501,9 @@
     "laundry": "all",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "A parking permit is required. Galman does not say the lot is free."
+    "parkingNote": "A parking permit is required. Galman does not say the lot is free.",
+    "pets": "yes",
+    "petsNote": "Pet friendly. Restrictions apply."
   },
   {
     "slug": "pottsgrove-townhomes",
@@ -477,7 +523,9 @@
     "laundry": "unit",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman does not say whether off-street parking is free."
+    "parkingNote": "Galman does not say whether off-street parking is free.",
+    "pets": "yes",
+    "petsNote": "Pet friendly. Breed restrictions apply."
   },
   {
     "slug": "regency-towers",
@@ -497,7 +545,9 @@
     "laundry": "unit",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists reserved parking and does not say it is free."
+    "parkingNote": "Galman lists reserved parking and does not say it is free.",
+    "pets": "yes",
+    "petsNote": "Pets welcome."
   },
   {
     "slug": "ridge-court",
@@ -517,7 +567,9 @@
     "laundry": "none",
     "sharedLaundry": false,
     "parking": "free",
-    "parkingNote": "Galman lists free on-site parking."
+    "parkingNote": "Galman lists free on-site parking.",
+    "pets": "yes",
+    "petsNote": "Pet-friendly community. Breed and weight restrictions apply."
   },
   {
     "slug": "ridgeview-apartments",
@@ -537,7 +589,9 @@
     "laundry": "none",
     "sharedLaundry": false,
     "parking": "free",
-    "parkingNote": "Free gated lot. Two unassigned spaces. A permit is required."
+    "parkingNote": "Free gated lot. Two unassigned spaces. A permit is required.",
+    "pets": "some",
+    "petsNote": "Galman marks pets as select homes. The overview also calls the community pet-friendly."
   },
   {
     "slug": "rock-hill-apartments",
@@ -557,7 +611,9 @@
     "laundry": "unit",
     "sharedLaundry": false,
     "parking": "free",
-    "parkingNote": "Galman lists free on-site parking."
+    "parkingNote": "Galman lists free on-site parking.",
+    "pets": "yes",
+    "petsNote": "Cats and dogs. Breed restrictions apply."
   },
   {
     "slug": "sedgwick-station",
@@ -577,7 +633,9 @@
     "laundry": "all",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists off-street parking and does not say it is free."
+    "parkingNote": "Galman lists off-street parking and does not say it is free.",
+    "pets": "yes",
+    "petsNote": "Cats and dogs are welcome."
   },
   {
     "slug": "spruce-court-apartments",
@@ -597,7 +655,9 @@
     "laundry": "unit",
     "sharedLaundry": true,
     "parking": "unknown",
-    "parkingNote": "Galman lists an on-site lot and assigned spaces and does not say they are free."
+    "parkingNote": "Galman lists an on-site lot and assigned spaces and does not say they are free.",
+    "pets": "yes",
+    "petsNote": "Pet friendly. Restrictions apply."
   },
   {
     "slug": "stenton-plaza",
@@ -617,7 +677,9 @@
     "laundry": "none",
     "sharedLaundry": true,
     "parking": "unknown",
-    "parkingNote": "Galman does not say whether off-street parking is free."
+    "parkingNote": "Galman does not say whether off-street parking is free.",
+    "pets": "yes",
+    "petsNote": "Pets welcome. Breed and weight restrictions apply."
   },
   {
     "slug": "the-edge-at-yardley",
@@ -637,7 +699,9 @@
     "laundry": "all",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists optional detached garages and does not say parking is free."
+    "parkingNote": "Galman lists optional detached garages and does not say parking is free.",
+    "pets": "yes",
+    "petsNote": "Pet friendly. Call for details."
   },
   {
     "slug": "the-flats-at-jenkintown",
@@ -657,7 +721,9 @@
     "laundry": "all",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Garage and surface parking are available. Galman says to ask the office about reserved-space pricing."
+    "parkingNote": "Garage and surface parking are available. Galman says to ask the office about reserved-space pricing.",
+    "pets": "yes",
+    "petsNote": "Dog friendly, with a dog park. Cats are not mentioned."
   },
   {
     "slug": "the-mccallum",
@@ -677,7 +743,9 @@
     "laundry": "all",
     "sharedLaundry": false,
     "parking": "paid",
-    "parkingNote": "Reserved parking is an extra fee."
+    "parkingNote": "Reserved parking is an extra fee.",
+    "pets": "cats",
+    "petsNote": "Cats are allowed. Dogs are not listed."
   },
   {
     "slug": "plaza-apartments",
@@ -697,7 +765,9 @@
     "laundry": "none",
     "sharedLaundry": false,
     "parking": "free",
-    "parkingNote": "The lot is free. Garage parking is $235 a month, and a reserved outdoor space is $50 a month."
+    "parkingNote": "The lot is free. Garage parking is $235 a month, and a reserved outdoor space is $50 a month.",
+    "pets": "yes",
+    "petsNote": "Cats and dogs are welcome."
   },
   {
     "slug": "the-ridge-apartments",
@@ -717,7 +787,9 @@
     "laundry": "all",
     "sharedLaundry": false,
     "parking": "free",
-    "parkingNote": "Free on-site parking, first come. Two spaces. A permit is required."
+    "parkingNote": "Free on-site parking, first come. Two spaces. A permit is required.",
+    "pets": "some",
+    "petsNote": "Galman says cats and dogs are welcome in select homes."
   },
   {
     "slug": "valley-forge-towers",
@@ -737,7 +809,9 @@
     "laundry": "none",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists reserved garage parking and does not say it is free."
+    "parkingNote": "Galman lists reserved garage parking and does not say it is free.",
+    "pets": "yes",
+    "petsNote": "Cats and dogs are welcome."
   },
   {
     "slug": "westfield-apartments",
@@ -757,6 +831,8 @@
     "laundry": "all",
     "sharedLaundry": false,
     "parking": "unknown",
-    "parkingNote": "Galman lists off-street and reserved gated parking and does not say it is free."
+    "parkingNote": "Galman lists off-street and reserved gated parking and does not say it is free.",
+    "pets": "yes",
+    "petsNote": "Pet friendly."
   }
 ]

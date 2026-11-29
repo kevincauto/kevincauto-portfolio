@@ -109,6 +109,8 @@ async function loadProperty(
           sharedLaundry: property.sharedLaundry,
           parking: property.parking,
           parkingNote: property.parkingNote,
+          pets: property.pets,
+          petsNote: property.petsNote,
         })
       }
     })
