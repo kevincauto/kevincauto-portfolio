@@ -30,6 +30,8 @@ function unit(overrides: Partial<UnitRecord>): UnitRecord {
     galmanUrl: 'https://galmangroup.com/property/plymouth-flats/',
     laundry: 'all',
     sharedLaundry: false,
+    parking: 'unknown',
+    parkingNote: 'A parking permit is required. Galman does not say the lot is free.',
     ...overrides,
   }
 }
@@ -57,6 +59,7 @@ describe('toAdSkill', () => {
     expect(markdown).toContain('Lease term: 12 months')
     expect(markdown).toContain('Minimum credit score: 650')
     expect(markdown).toContain('3× the monthly base rent ($5,697)')
+    expect(markdown).toContain('Do not call parking free')
     expect(markdown).toContain('Kevin Cauto')
     expect(markdown).toContain('EveryHome Realty, Inc.')
     expect(markdown).toContain('267-566-5301')

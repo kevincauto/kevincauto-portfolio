@@ -15,7 +15,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/265-flats/",
     "laundry": "unit",
-    "sharedLaundry": true
+    "sharedLaundry": true,
+    "parking": "unknown",
+    "parkingNote": "Galman lists off-street parking and does not say it is free."
   },
   {
     "slug": "algon-flats",
@@ -33,7 +35,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/algon-flats/",
     "laundry": "unit",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists on-site parking and does not say it is free."
   },
   {
     "slug": "canterbury-apartments",
@@ -51,7 +55,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/canterbury-apartments/",
     "laundry": "all",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists designated garages and does not say they are free."
   },
   {
     "slug": "chestnut-terrace",
@@ -69,7 +75,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/chestnut-terrace/",
     "laundry": "none",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman does not say whether off-street parking is free."
   },
   {
     "slug": "coventry-apartments",
@@ -87,7 +95,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/coventry-apartments/",
     "laundry": "none",
-    "sharedLaundry": true
+    "sharedLaundry": true,
+    "parking": "unknown",
+    "parkingNote": "Galman does not say whether off-street parking is free."
   },
   {
     "slug": "donna-court",
@@ -105,7 +115,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/donna-court/",
     "laundry": "all",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman does not say whether off-street parking is free."
   },
   {
     "slug": "dupont-towers",
@@ -123,7 +135,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/dupont-towers/",
     "laundry": "unit",
-    "sharedLaundry": true
+    "sharedLaundry": true,
+    "parking": "free",
+    "parkingNote": "One free assigned space in a gated lot."
   },
   {
     "slug": "exeter-village",
@@ -141,7 +155,9 @@
     "county": "Berks",
     "url": "https://galmangroup.com/property/exeter-village/",
     "laundry": "all",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists a garage and carports and does not say they are free."
   },
   {
     "slug": "forest-station",
@@ -159,7 +175,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/forest-station/",
     "laundry": "unit",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman does not say whether off-street parking is free."
   },
   {
     "slug": "gail-court-apartments",
@@ -177,7 +195,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/gail-court-apartments/",
     "laundry": "unit",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists an on-site lot and does not say it is free."
   },
   {
     "slug": "green-valley-manor",
@@ -195,7 +215,9 @@
     "county": "Montgomery",
     "url": "https://galmangroup.com/property/green-valley-manor/",
     "laundry": "all",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists off-street parking and reserved spaces and does not say they are free."
   },
   {
     "slug": "hampton-gardens",
@@ -213,7 +235,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/hampton-gardens/",
     "laundry": "none",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman does not say whether off-street parking is free."
   },
   {
     "slug": "hillside-apartments",
@@ -231,7 +255,9 @@
     "county": "Montgomery",
     "url": "https://galmangroup.com/property/hillside-apartments/",
     "laundry": "unit",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists ample parking and does not say it is free."
   },
   {
     "slug": "knightsbridge",
@@ -249,7 +275,9 @@
     "county": "Bucks",
     "url": "https://galmangroup.com/property/knightsbridge/",
     "laundry": "unit",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "free",
+    "parkingNote": "Galman lists free on-site parking."
   },
   {
     "slug": "lansdowne-station",
@@ -267,7 +295,9 @@
     "county": "Delaware",
     "url": "https://galmangroup.com/property/lansdowne-station/",
     "laundry": "all",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "free",
+    "parkingNote": "Galman lists free on-site parking."
   },
   {
     "slug": "leverington-court",
@@ -285,7 +315,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/leverington-court/",
     "laundry": "none",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "free",
+    "parkingNote": "Galman lists free on-site parking."
   },
   {
     "slug": "lions-gate-apartments",
@@ -303,7 +335,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/lions-gate-apartments/",
     "laundry": "unit",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists assigned and off-street parking and does not say it is free."
   },
   {
     "slug": "lolas-place",
@@ -321,7 +355,9 @@
     "county": "Montgomery",
     "url": "https://galmangroup.com/property/lolas-place/",
     "laundry": "all",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists ample parking and does not say it is free."
   },
   {
     "slug": "millstone-village-apartments",
@@ -339,7 +375,9 @@
     "county": "Montgomery",
     "url": "https://galmangroup.com/property/millstone-village/",
     "laundry": "unit",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists off-street parking and does not say it is free."
   },
   {
     "slug": "montgomery-court",
@@ -357,7 +395,9 @@
     "county": "Montgomery",
     "url": "https://galmangroup.com/property/montgomery-court/",
     "laundry": "unit",
-    "sharedLaundry": true
+    "sharedLaundry": true,
+    "parking": "paid",
+    "parkingNote": "Assigned garage parking is $165 a month."
   },
   {
     "slug": "north-lane-apartments",
@@ -375,7 +415,9 @@
     "county": "Montgomery",
     "url": "https://galmangroup.com/property/north-lane-apartments/",
     "laundry": "unit",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists ample off-street parking and does not say it is free."
   },
   {
     "slug": "pine-manor",
@@ -393,7 +435,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/pine-manor/",
     "laundry": "none",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman does not say whether off-street parking is free."
   },
   {
     "slug": "plymouth-flats",
@@ -411,7 +455,9 @@
     "county": "Montgomery",
     "url": "https://galmangroup.com/property/plymouth-flats/",
     "laundry": "all",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "A parking permit is required. Galman does not say the lot is free."
   },
   {
     "slug": "pottsgrove-townhomes",
@@ -429,7 +475,9 @@
     "county": "Montgomery",
     "url": "https://galmangroup.com/property/pottsgrove-townhomes/",
     "laundry": "unit",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman does not say whether off-street parking is free."
   },
   {
     "slug": "regency-towers",
@@ -447,7 +495,9 @@
     "county": "Montgomery",
     "url": "https://galmangroup.com/property/regency-towers/",
     "laundry": "unit",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists reserved parking and does not say it is free."
   },
   {
     "slug": "ridge-court",
@@ -465,7 +515,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/ridge-court/",
     "laundry": "none",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "free",
+    "parkingNote": "Galman lists free on-site parking."
   },
   {
     "slug": "ridgeview-apartments",
@@ -483,7 +535,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/ridgeview-apartments/",
     "laundry": "none",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "free",
+    "parkingNote": "Free gated lot. Two unassigned spaces. A permit is required."
   },
   {
     "slug": "rock-hill-apartments",
@@ -501,7 +555,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/rock-hill-apartments/",
     "laundry": "unit",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "free",
+    "parkingNote": "Galman lists free on-site parking."
   },
   {
     "slug": "sedgwick-station",
@@ -519,7 +575,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/sedgwick-station/",
     "laundry": "all",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists off-street parking and does not say it is free."
   },
   {
     "slug": "spruce-court-apartments",
@@ -537,7 +595,9 @@
     "county": "Montgomery",
     "url": "https://galmangroup.com/property/spruce-court-apartments/",
     "laundry": "unit",
-    "sharedLaundry": true
+    "sharedLaundry": true,
+    "parking": "unknown",
+    "parkingNote": "Galman lists an on-site lot and assigned spaces and does not say they are free."
   },
   {
     "slug": "stenton-plaza",
@@ -555,7 +615,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/stenton-plaza/",
     "laundry": "none",
-    "sharedLaundry": true
+    "sharedLaundry": true,
+    "parking": "unknown",
+    "parkingNote": "Galman does not say whether off-street parking is free."
   },
   {
     "slug": "the-edge-at-yardley",
@@ -573,7 +635,9 @@
     "county": "Bucks",
     "url": "https://galmangroup.com/property/the-edge-at-yardley/",
     "laundry": "all",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists optional detached garages and does not say parking is free."
   },
   {
     "slug": "the-flats-at-jenkintown",
@@ -591,7 +655,9 @@
     "county": "Montgomery",
     "url": "https://galmangroup.com/property/the-flats-at-jenkintown/",
     "laundry": "all",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Garage and surface parking are available. Galman says to ask the office about reserved-space pricing."
   },
   {
     "slug": "the-mccallum",
@@ -609,7 +675,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/the-mccallum/",
     "laundry": "all",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "paid",
+    "parkingNote": "Reserved parking is an extra fee."
   },
   {
     "slug": "plaza-apartments",
@@ -627,7 +695,9 @@
     "county": "Montgomery",
     "url": "https://galmangroup.com/property/plaza-apartments/",
     "laundry": "none",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "free",
+    "parkingNote": "The lot is free. Garage parking is $235 a month, and a reserved outdoor space is $50 a month."
   },
   {
     "slug": "the-ridge-apartments",
@@ -645,7 +715,9 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/the-ridge-apartments/",
     "laundry": "all",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "free",
+    "parkingNote": "Free on-site parking, first come. Two spaces. A permit is required."
   },
   {
     "slug": "valley-forge-towers",
@@ -663,7 +735,9 @@
     "county": "Montgomery",
     "url": "https://galmangroup.com/property/valley-forge-towers/",
     "laundry": "none",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists reserved garage parking and does not say it is free."
   },
   {
     "slug": "westfield-apartments",
@@ -681,6 +755,8 @@
     "county": "Philadelphia",
     "url": "https://galmangroup.com/property/westfield-apartments/",
     "laundry": "all",
-    "sharedLaundry": false
+    "sharedLaundry": false,
+    "parking": "unknown",
+    "parkingNote": "Galman lists off-street and reserved gated parking and does not say it is free."
   }
 ]

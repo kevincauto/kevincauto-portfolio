@@ -290,8 +290,42 @@
   border-bottom: 0;
 }
 
-.suggestList button:hover {
+.suggestList button:hover,
+.suggestList button[aria-selected='true'] {
   background: var(--accent-soft);
+}
+
+.jump {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.jump .suggest input {
+  padding-right: 36px;
+}
+
+.jumpClear {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.jump .suggestList button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
 }
 
 .inlineActions,
@@ -684,6 +718,15 @@
   color: var(--muted);
   font-size: 12px;
   margin-bottom: 6px;
+}
+
+.detailSpecial {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.4;
+  margin: 0 0 6px;
+  max-width: 760px;
 }
 
 .detailText {

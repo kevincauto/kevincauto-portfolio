@@ -1,9 +1,10 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { Fragment, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { laundryLabel } from '@/lib/galman/laundry'
+import { parkingLabel } from '@/lib/galman/parking'
 import { unitSpecial } from '@/lib/galman/specials'
 import { onsiteListingUrl } from '@/lib/onsite/listingUrl'
 import { adSkillFilename, toAdSkill } from '@/lib/galman/adSkill'
@@ -90,6 +91,10 @@ export default function ApartmentFinder() {
   const [placeFocused, setPlaceFocused] = useState(false)
   const [geoError, setGeoError] = useState<string | null>(null)
   const [propertyQuery, setPropertyQuery] = useState('')
+  const [jumpDraft, setJumpDraft] = useState<string | null>(null)
+  const [jumpOpen, setJumpOpen] = useState(false)
+  const [jumpIndex, setJumpIndex] = useState(0)
+  const jumpRestore = useRef<{ favorites: boolean; props: string[] } | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
@@ -322,6 +327,25 @@ export default function ApartmentFinder() {
       favorites: false,
       props: !current.favorites && current.props.length === 1 && current.props[0] === slug ? [] : [slug],
     }))
+  }
+
+  function jumpToProperty(slug: string) {
+    setFilters((current) => {
+      if (!jumpRestore.current) jumpRestore.current = { favorites: current.favorites, props: current.props }
+      return { ...current, favorites: false, props: [slug] }
+    })
+    setJumpDraft(null)
+    setJumpOpen(false)
+    setJumpIndex(0)
+  }
+
+  function clearPropertyJump() {
+    const restore = jumpRestore.current
+    jumpRestore.current = null
+    setJumpDraft(null)
+    setJumpOpen(false)
+    setJumpIndex(0)
+    setFilters((current) => (restore ? { ...current, favorites: restore.favorites, props: restore.props } : { ...current, props: [] }))
   }
 
   function sortBy(sort: SortKey) {
@@ -884,6 +908,32 @@ export default function ApartmentFinder() {
 
             <ActiveChips filters={filters} onChange={setFilters} onClearNear={clearLocation} />
 
+            <PropertyJump
+              properties={data.properties}
+              selectedSlug={filters.props.length === 1 ? filters.props[0] : ''}
+              draft={jumpDraft}
+              open={jumpOpen}
+              activeIndex={jumpIndex}
+              onDraft={(value) => {
+                setJumpDraft(value)
+                setJumpOpen(true)
+                setJumpIndex(0)
+                if (!value.trim() && (jumpRestore.current || filters.props.length === 1)) clearPropertyJump()
+              }}
+              onOpen={(editing) => {
+                setJumpDraft(editing)
+                setJumpOpen(true)
+                setJumpIndex(0)
+              }}
+              onClose={() => {
+                setJumpOpen(false)
+                setJumpDraft(null)
+              }}
+              onMove={setJumpIndex}
+              onChoose={jumpToProperty}
+              onClear={clearPropertyJump}
+            />
+
             {visible.length === 0 ? (
               <div className={styles.empty}>
                 <p>No units match this search.</p>
@@ -909,6 +959,7 @@ export default function ApartmentFinder() {
                       <th>Special</th>
                       <SortHeader label="Available" sort="available" filters={filters} onSort={sortBy} />
                       <th>Laundry</th>
+                      <th title="Free off-street parking">Parking</th>
                       <SortHeader label="Sq ft" sort="sqft" filters={filters} onSort={sortBy} />
                       <th>Unit</th>
                       {located && <SortHeader label="Distance" sort="distance" filters={filters} onSort={sortBy} />}
@@ -921,7 +972,7 @@ export default function ApartmentFinder() {
                       const key = unitKey(unit)
                       const available = formatDate(unit.availableDate)
                       const open = openRows.has(key)
-                      const columns = located ? 16 : 15
+                      const columns = located ? 17 : 16
                       const special = unitSpecial(unit.description)
                       const canExpand = Boolean(unit.description || unit.floorPlan)
                       return (
@@ -982,11 +1033,12 @@ export default function ApartmentFinder() {
                             <td className={styles.num} title={unit.netEffective === unit.rent ? undefined : 'Net effective rent per bedroom'}>
                               {money(unit.netPerBedroom)}
                             </td>
-                            <td className={special ? styles.special : styles.num} title={special?.detail}>
-                              {special ? special.label : '—'}
-                            </td>
+                            <td className={special ? styles.special : styles.num}>{special ? 'Yes' : 'No'}</td>
                             <td className={available === 'Now' ? styles.now : styles.num}>{available}</td>
                             <td className={unit.inUnitLaundry ? styles.now : styles.num}>{laundryLabel(unit.inUnitLaundry, unit.sharedLaundry)}</td>
+                            <td className={unit.parking === 'free' ? styles.now : styles.num} title={unit.parkingNote || undefined}>
+                              {parkingLabel(unit.parking)}
+                            </td>
                             <td className={styles.num}>{unit.sqft ? unit.sqft.toLocaleString() : '—'}</td>
                             <td className={styles.unitName}>{unit.unit || 'Unit'}</td>
                             {located && <td className={styles.num}>{unit.distance == null ? '—' : `${unit.distance.toFixed(1)} mi`}</td>}
@@ -1022,6 +1074,7 @@ export default function ApartmentFinder() {
                                     {[unit.address, unit.city, unit.state, unit.zip].filter(Boolean).join(', ')}
                                     {unit.floorPlan ? ` · ${unit.floorPlan}` : ''}
                                   </p>
+                                  {special ? <p className={styles.detailSpecial}>{special.label}</p> : null}
                                   {unit.description ? <p className={styles.detailText}>{unit.description}</p> : null}
                                 </div>
                               </td>
@@ -1112,6 +1165,108 @@ function PropertyGroup({
           </label>
         )
       })}
+    </div>
+  )
+}
+
+function PropertyJump({
+  properties,
+  selectedSlug,
+  draft,
+  open,
+  activeIndex,
+  onDraft,
+  onOpen,
+  onClose,
+  onMove,
+  onChoose,
+  onClear,
+}: {
+  properties: PropertyRecord[]
+  selectedSlug: string
+  draft: string | null
+  open: boolean
+  activeIndex: number
+  onDraft: (value: string) => void
+  onOpen: (editing: string) => void
+  onClose: () => void
+  onMove: (index: number) => void
+  onChoose: (slug: string) => void
+  onClear: () => void
+}) {
+  const selected = properties.find((property) => property.slug === selectedSlug)
+  const shown = draft ?? selected?.name ?? ''
+  const query = (draft ?? '').trim().toLowerCase()
+  const matches = query
+    ? properties
+        .filter((property) => `${property.name} ${property.city} ${property.address}`.toLowerCase().includes(query))
+        .sort((left, right) => {
+          const leftStart = left.name.toLowerCase().startsWith(query) ? 0 : 1
+          const rightStart = right.name.toLowerCase().startsWith(query) ? 0 : 1
+          return leftStart - rightStart || left.name.localeCompare(right.name)
+        })
+        .slice(0, 8)
+    : []
+  const highlighted = matches.length ? Math.min(activeIndex, matches.length - 1) : 0
+
+  return (
+    <div className={styles.jump}>
+      <label htmlFor="property-jump" className={styles.label}>
+        Find a property
+      </label>
+      <div className={styles.suggest}>
+        <input
+          id="property-jump"
+          className={styles.input}
+          role="combobox"
+          aria-expanded={open && matches.length > 0}
+          aria-autocomplete="list"
+          aria-controls="property-jump-list"
+          placeholder="Type a property, such as Millstone Village"
+          value={shown}
+          onFocus={() => onOpen(shown)}
+          onBlur={() => window.setTimeout(onClose, 150)}
+          onChange={(event) => onDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowDown' && matches.length) {
+              event.preventDefault()
+              onMove((highlighted + 1) % matches.length)
+            } else if (event.key === 'ArrowUp' && matches.length) {
+              event.preventDefault()
+              onMove((highlighted - 1 + matches.length) % matches.length)
+            } else if (event.key === 'Enter' && matches[highlighted]) {
+              event.preventDefault()
+              onChoose(matches[highlighted].slug)
+            } else if (event.key === 'Escape') {
+              event.preventDefault()
+              onClose()
+            }
+          }}
+        />
+        {shown && (
+          <button type="button" className={styles.jumpClear} onMouseDown={(event) => event.preventDefault()} onClick={onClear} aria-label="Clear property filter">
+            ×
+          </button>
+        )}
+        {open && matches.length > 0 && (
+          <div id="property-jump-list" className={styles.suggestList} role="listbox">
+            {matches.map((property, index) => (
+              <button
+                type="button"
+                key={property.slug}
+                role="option"
+                aria-selected={index === highlighted}
+                onMouseDown={(event) => event.preventDefault()}
+                onMouseEnter={() => onMove(index)}
+                onClick={() => onChoose(property.slug)}
+              >
+                {property.name}
+                <span className={styles.hint}>{property.city}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
@@ -1254,6 +1409,7 @@ function CardList({
                       {laundryLabel(unit.inUnitLaundry, unit.sharedLaundry) === '—'
                         ? ''
                         : ` · ${laundryLabel(unit.inUnitLaundry, unit.sharedLaundry)}`}
+                      {unit.parking === 'free' ? ' · Free parking' : unit.parking === 'paid' ? ' · Paid parking' : ''}
                     </div>
                     {unit.description && <div className={styles.unitDesc}>{unit.description}</div>}
                   </div>

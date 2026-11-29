@@ -107,6 +107,8 @@ async function loadProperty(
           galmanUrl: property.url,
           laundry: property.laundry,
           sharedLaundry: property.sharedLaundry,
+          parking: property.parking,
+          parkingNote: property.parkingNote,
         })
       }
     })

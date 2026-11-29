@@ -1,4 +1,5 @@
 import type { LaundryPolicy } from '@/lib/galman/laundry'
+import type { ParkingPolicy } from '@/lib/galman/parking'
 
 export type Region = 'city' | 'suburbs'
 
@@ -17,6 +18,8 @@ export type GalmanProperty = {
   url: string
   laundry: LaundryPolicy
   sharedLaundry: boolean
+  parking: ParkingPolicy
+  parkingNote: string
 }
 
 export type ParsedUnit = {
@@ -49,6 +52,8 @@ export type UnitRecord = ParsedUnit & {
   galmanUrl: string
   laundry: LaundryPolicy
   sharedLaundry: boolean
+  parking: ParkingPolicy
+  parkingNote: string
 }
 
 export type PropertyRecord = {

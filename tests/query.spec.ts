@@ -29,6 +29,8 @@ function unit(overrides: Partial<UnitRecord>): UnitRecord {
     galmanUrl: 'https://galmangroup.com/property/plymouth-flats/',
     laundry: 'none',
     sharedLaundry: false,
+    parking: 'unknown',
+    parkingNote: '',
     ...overrides,
   }
 }

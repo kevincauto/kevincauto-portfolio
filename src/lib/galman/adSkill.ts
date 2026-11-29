@@ -42,6 +42,16 @@ function featureLines(features: CommunityFeature[]): string {
     .join('\n')
 }
 
+function parkingFacts(unit: ListedUnit): string {
+  if (unit.parking === 'free') {
+    return `Free off-street parking is confirmed. ${unit.parkingNote} You may say this community has free off-street parking. Do not add a parking price.`
+  }
+  if (unit.parking === 'paid') {
+    return `Free off-street parking is not included. ${unit.parkingNote} Do not advertise free parking.`
+  }
+  return `${unit.parkingNote || 'Free off-street parking is not confirmed.'} Do not call parking free, and do not invent a parking fee.`
+}
+
 function laundryFacts(unit: ListedUnit): string {
   if (unit.laundry === 'all') {
     return 'In-unit laundry is advertised for every home at this community, including this unit, even if the unit description does not mention it.'
@@ -140,6 +150,9 @@ function unitFacts(unit: ListedUnit, community: CommunityProfile | undefined): s
     '### Laundry for this unit',
     laundryFacts(unit),
     '',
+    '### Parking',
+    parkingFacts(unit),
+    '',
     '### Unit description',
     'Treat this as the unit-specific source. It overrides community features when they conflict.',
     '',
@@ -153,7 +166,6 @@ function unitFacts(unit: ListedUnit, community: CommunityProfile | undefined): s
     '### Not supplied',
     '- Concession expiration date: unknown.',
     '- Upcoming pricing changes: unknown.',
-    '- Parking price: unknown. Do not call parking free unless a stored community feature says it is free.',
     community ? '' : '- Community amenities were not stored for this complex. Do not invent them.',
   ]
     .filter((line) => line !== undefined)
