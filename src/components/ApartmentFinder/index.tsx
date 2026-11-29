@@ -309,15 +309,25 @@ export default function ApartmentFinder() {
       const response = await fetch('/api/re/gallery', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slugs: photoSlugs }),
+        body: JSON.stringify({
+          units: picked.map((unit) => ({
+            slug: unit.slug,
+            unit: unit.unit,
+            beds: unit.beds,
+            baths: unit.baths,
+            sqft: unit.sqft,
+          })),
+        }),
       })
       if (!response.ok) {
         const body = await response.json().catch(() => null)
         throw new Error(body?.error || 'Could not download photos')
       }
       const blob = await response.blob()
-      const count = response.headers.get('X-Gallery-Count') || String(blob.size)
+      const count = response.headers.get('X-Gallery-Count') || '0'
+      const plans = Number(response.headers.get('X-Floor-Plan-Count') || '0')
       const missing = decodeURIComponent(response.headers.get('X-Gallery-Missing') || '')
+      const unmatched = decodeURIComponent(response.headers.get('X-Floor-Plan-Missing') || '')
       const disposition = response.headers.get('Content-Disposition') || ''
       const filename = /filename="([^"]+)"/.exec(disposition)?.[1] || 'gallery-photos.zip'
       const url = URL.createObjectURL(blob)
@@ -326,7 +336,11 @@ export default function ApartmentFinder() {
       link.download = filename
       link.click()
       URL.revokeObjectURL(url)
-      setNotice(missing ? `Downloaded ${count} photos. No gallery for ${missing}.` : `Downloaded ${count} photos`)
+      const planText = plans === 1 ? '1 floor plan' : `${plans} floor plans`
+      const parts = [`Downloaded ${count} photos${plans ? ` and ${planText}` : ''}`]
+      if (missing) parts.push(`No gallery for ${missing}.`)
+      if (unmatched) parts.push(`No matching floor plan for ${unmatched}.`)
+      setNotice(parts.join(' '))
     } catch (downloadError) {
       setError(downloadError instanceof Error ? downloadError.message : 'Could not download photos')
     } finally {
@@ -547,7 +561,7 @@ export default function ApartmentFinder() {
               type="button"
               className={styles.button}
               disabled={!photoSlugs.length || downloadingPhotos}
-              title="Download the community gallery for the selected units"
+              title="Download the community gallery and a floor plan that matches the selected unit"
               onClick={downloadPhotos}
             >
               {downloadingPhotos ? 'Downloading…' : photoSlugs.length > 1 ? `Photos (${photoSlugs.length})` : 'Photos'}

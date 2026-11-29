@@ -1,6 +1,16 @@
 import properties from '@/data/galmanProperties.json'
 import { fallbackGalleryUrl, galleryFileName, galleryImageUrls, galleryPageUrl } from '@/lib/galman/gallery'
+import {
+  fallbackFloorPlanUrl,
+  floorPlanFileName,
+  floorPlanPageUrl,
+  floorPlansFromGalman,
+  floorPlansFromOnsite,
+  matchFloorPlan,
+  type FloorPlanUnit,
+} from '@/lib/galman/floorPlans'
 import type { GalmanProperty } from '@/lib/galman/types'
+import { onsiteListingUrl } from '@/lib/onsite/listingUrl'
 import { zipStore } from '@/lib/zipStore'
 
 export const dynamic = 'force-dynamic'
@@ -53,20 +63,51 @@ async function mapPool<T, R>(items: T[], limit: number, fn: (item: T, index: num
   return results
 }
 
-async function galleryHtml(propertyUrl: string): Promise<string | null> {
-  const property = await fetchBuffer(propertyUrl)
-  if (!property.ok) return null
-  const html = property.body.toString('utf8')
-  const linked = galleryPageUrl(html, propertyUrl)
-  const fallback = fallbackGalleryUrl(propertyUrl)
-  const galleryUrl = linked || fallback
-  const gallery = await fetchBuffer(galleryUrl)
-  if (gallery.ok && galleryImageUrls(gallery.body.toString('utf8')).length) return gallery.body.toString('utf8')
-  if (linked && linked !== fallback) {
-    const second = await fetchBuffer(fallback)
-    if (second.ok) return second.body.toString('utf8')
+async function pageText(url: string): Promise<string | null> {
+  const response = await fetchBuffer(url)
+  return response.ok ? response.body.toString('utf8') : null
+}
+
+async function imageBuffer(url: string): Promise<Buffer | null> {
+  const image = await fetchBuffer(url)
+  const typeOk = image.type.startsWith('image/') || image.type === 'application/octet-stream' || image.type === ''
+  if (!image.ok || image.body.length < 1000 || !typeOk) return null
+  return image.body
+}
+
+type PhotoUnit = FloorPlanUnit & { slug: string }
+
+function readUnits(body: { slugs?: unknown; units?: unknown }): PhotoUnit[] | null {
+  if (Array.isArray(body.units)) {
+    const units: PhotoUnit[] = []
+    for (const entry of body.units) {
+      if (!entry || typeof entry !== 'object') return null
+      const record = entry as Record<string, unknown>
+      if (typeof record.slug !== 'string') return null
+      const number = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null)
+      units.push({
+        slug: record.slug,
+        unit: typeof record.unit === 'string' ? record.unit : '',
+        beds: number(record.beds),
+        baths: number(record.baths),
+        sqft: number(record.sqft),
+      })
+    }
+    return units
   }
-  return gallery.ok ? gallery.body.toString('utf8') : null
+  if (Array.isArray(body.slugs) && body.slugs.every((slug) => typeof slug === 'string')) {
+    return body.slugs.map((slug) => ({ slug, unit: '', beds: null, baths: null, sqft: null }))
+  }
+  return null
+}
+
+function unitLabel(unit: PhotoUnit): string {
+  const size = [
+    unit.beds == null ? null : unit.beds === 0 ? 'studio' : `${unit.beds} bed`,
+    unit.baths == null ? null : `${unit.baths} bath`,
+    unit.sqft == null ? null : `${unit.sqft} sq ft`,
+  ].filter(Boolean)
+  return `${unit.unit || 'Unit'}${size.length ? ` (${size.join(', ')})` : ''}`
 }
 
 function zipName(slugs: string[]): string {
@@ -75,18 +116,14 @@ function zipName(slugs: string[]): string {
 }
 
 export async function POST(request: Request) {
-  let slugs: unknown
+  let units: PhotoUnit[] | null
   try {
-    const body = await request.json()
-    slugs = body?.slugs
+    units = readUnits(await request.json())
   } catch {
     return Response.json({ error: 'Choose a community first.' }, { status: 400 })
   }
-  if (!Array.isArray(slugs) || slugs.some((slug) => typeof slug !== 'string')) {
-    return Response.json({ error: 'Choose a community first.' }, { status: 400 })
-  }
-  const unique = [...new Set(slugs)]
-  if (!unique.length) return Response.json({ error: 'Choose a community first.' }, { status: 400 })
+  if (!units?.length) return Response.json({ error: 'Choose a community first.' }, { status: 400 })
+  const unique = [...new Set(units.map((unit) => unit.slug))]
   if (unique.length > MAX_COMMUNITIES) {
     return Response.json({ error: `Select units from ${MAX_COMMUNITIES} communities or fewer.` }, { status: 400 })
   }
@@ -99,28 +136,64 @@ export async function POST(request: Request) {
 
   const files: { name: string; data: Buffer }[] = []
   const missing: string[] = []
+  const unmatched: string[] = []
+  let photoCount = 0
+  let floorPlanCount = 0
 
   for (const property of communities) {
-    const html = await galleryHtml(property.url)
-    const urls = html ? galleryImageUrls(html) : []
-    if (!urls.length) {
-      missing.push(property.name)
-      continue
-    }
+    const propertyHtml = await pageText(property.url)
+    const galleryLink = propertyHtml ? galleryPageUrl(propertyHtml, property.url) : null
+    const galleryFallback = fallbackGalleryUrl(property.url)
+    const planLink = propertyHtml ? floorPlanPageUrl(propertyHtml, property.url) : null
+    const planFallback = fallbackFloorPlanUrl(property.url)
+    const [galleryHtml, planHtml, onsitePages] = await Promise.all([
+      pageText(galleryLink || galleryFallback),
+      pageText(planLink || planFallback),
+      Promise.all(property.onsiteIds.map((id) => pageText(onsiteListingUrl(id)))),
+    ])
+    const gallerySource =
+      galleryHtml && galleryImageUrls(galleryHtml).length
+        ? galleryHtml
+        : galleryLink && galleryLink !== galleryFallback
+          ? await pageText(galleryFallback)
+          : galleryHtml
+    const urls = gallerySource ? galleryImageUrls(gallerySource) : []
+    const folder = communities.length > 1 ? `${property.slug}/` : ''
     const photos = await mapPool(urls, 4, async (url, index) => {
-      const image = await fetchBuffer(url)
-      const typeOk = image.type.startsWith('image/') || image.type === 'application/octet-stream' || image.type === ''
-      if (!image.ok || image.body.length < 1000 || !typeOk) return null
-      const folder = communities.length > 1 ? `${property.slug}/` : ''
-      return { name: `${folder}${galleryFileName(url, index)}`, data: image.body }
+      const data = await imageBuffer(url)
+      return data ? { name: `${folder}${galleryFileName(url, index)}`, data } : null
     })
     const saved = photos.filter((photo): photo is { name: string; data: Buffer } => photo != null)
     if (!saved.length) missing.push(property.name)
-    else files.push(...saved)
+    else {
+      files.push(...saved)
+      photoCount += saved.length
+    }
+
+    const onsitePlans = onsitePages.flatMap((html) => (html ? floorPlansFromOnsite(html) : []))
+    const galmanPlans = planHtml ? floorPlansFromGalman(planHtml) : []
+    const seen = new Set<string>()
+    for (const unit of units.filter((entry) => entry.slug === property.slug)) {
+      const plan = matchFloorPlan(unit, onsitePlans, galmanPlans)
+      if (!plan) {
+        unmatched.push(unitLabel(unit))
+        continue
+      }
+      const name = `${folder}${floorPlanFileName(unit, plan.imageUrl)}`
+      if (seen.has(name)) continue
+      seen.add(name)
+      const data = await imageBuffer(plan.imageUrl)
+      if (!data) {
+        unmatched.push(unitLabel(unit))
+        continue
+      }
+      files.push({ name, data })
+      floorPlanCount += 1
+    }
   }
 
   if (!files.length) {
-    return Response.json({ error: `No gallery photos found for ${missing.join(', ')}.` }, { status: 404 })
+    return Response.json({ error: `No gallery photos found for ${missing.join(', ') || 'the selected communities'}.` }, { status: 404 })
   }
 
   const zip = zipStore(files)
@@ -130,8 +203,10 @@ export async function POST(request: Request) {
       'Content-Type': 'application/zip',
       'Content-Disposition': `attachment; filename="${filename}"`,
       'Cache-Control': 'private, no-store',
-      'X-Gallery-Count': String(files.length),
+      'X-Gallery-Count': String(photoCount),
       'X-Gallery-Missing': encodeURIComponent(missing.join(', ')),
+      'X-Floor-Plan-Count': String(floorPlanCount),
+      'X-Floor-Plan-Missing': encodeURIComponent(unmatched.join(', ')),
     },
   })
 }
