@@ -35,6 +35,12 @@ import {
 } from '@/lib/galman/query'
 import styles from './ApartmentFinder.module.css'
 
+function fullAddress(unit: { address: string; city: string; state: string; zip: string }) {
+  const region = [unit.state, unit.zip].filter(Boolean).join(' ')
+  const place = [unit.city, region].filter(Boolean).join(', ')
+  return [unit.address, place].filter(Boolean).join(', ')
+}
+
 const PropertyMap = dynamic(() => import('./PropertyMap'), {
   ssr: false,
   loading: () => <div className={styles.mapFallback}>Loading map…</div>,
@@ -97,6 +103,7 @@ export default function ApartmentFinder() {
   const [jumpIndex, setJumpIndex] = useState(0)
   const jumpRestore = useRef<{ favorites: boolean; props: string[] } | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [copiedAddress, setCopiedAddress] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
 
@@ -135,6 +142,12 @@ export default function ApartmentFinder() {
     const timer = window.setTimeout(() => setNotice(null), 2800)
     return () => window.clearTimeout(timer)
   }, [notice])
+
+  useEffect(() => {
+    if (!copiedAddress) return
+    const timer = window.setTimeout(() => setCopiedAddress(null), 1600)
+    return () => window.clearTimeout(timer)
+  }, [copiedAddress])
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -249,8 +262,10 @@ export default function ApartmentFinder() {
     try {
       await navigator.clipboard.writeText(text)
       setNotice(message)
+      return true
     } catch {
       setNotice('Could not copy. Your browser blocked clipboard access.')
+      return false
     }
   }
 
@@ -1014,16 +1029,32 @@ export default function ApartmentFinder() {
                               />
                             </td>
                             <td className={styles.compactCell}>
-                              <button
-                                type="button"
-                                className={styles.propertyButton}
-                                onClick={(event) => {
-                                  event.stopPropagation()
-                                  focusProperty(unit.slug)
-                                }}
-                              >
-                                {unit.propertyName}
-                              </button>
+                              <span className={styles.propertyName}>
+                                <button
+                                  type="button"
+                                  className={styles.propertyButton}
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                    focusProperty(unit.slug)
+                                  }}
+                                >
+                                  {unit.propertyName}
+                                </button>
+                                <button
+                                  type="button"
+                                  className={styles.copyAddress}
+                                  aria-label={`Copy address for ${unit.propertyName}`}
+                                  title="Copy full address"
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                    void copyText(fullAddress(unit), 'Address copied').then((copied) => {
+                                      if (copied) setCopiedAddress(unit.slug)
+                                    })
+                                  }}
+                                >
+                                  {copiedAddress === unit.slug ? <CheckIcon /> : <CopyIcon />}
+                                </button>
+                              </span>
                               <span className={styles.city}>{unit.city}</span>
                             </td>
                             <td className={styles.num}>{bedsLabel(unit.beds)}</td>
@@ -1434,5 +1465,22 @@ function CardList({
         )
       })}
     </div>
+  )
+}
+
+function CopyIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M4 16V6a2 2 0 0 1 2-2h10" />
+    </svg>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12.5 10 17.5 19 7" />
+    </svg>
   )
 }

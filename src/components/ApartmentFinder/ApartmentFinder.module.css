@@ -665,6 +665,37 @@
   color: var(--accent);
 }
 
+.propertyName {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.copyAddress {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.copyAddress:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.copyAddress svg {
+  width: 13px;
+  height: 13px;
+}
+
 .city,
 .unitMeta {
   color: var(--muted);
