@@ -104,6 +104,7 @@ export default function ApartmentFinder() {
   const jumpRestore = useRef<{ favorites: boolean; props: string[] } | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [copiedAddress, setCopiedAddress] = useState<string | null>(null)
+  const [downloadingPhotos, setDownloadingPhotos] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
 
@@ -240,6 +241,7 @@ export default function ApartmentFinder() {
     return picked.length ? picked : visible
   }, [visible, selected])
   const picked = useMemo(() => visible.filter((unit) => selected.has(unitKey(unit))), [visible, selected])
+  const photoSlugs = useMemo(() => [...new Set(picked.map((unit) => unit.slug))], [picked])
   const usingSelection = chosen !== visible && chosen.length > 0 && chosen.length !== visible.length
 
   async function refresh() {
@@ -296,6 +298,39 @@ export default function ApartmentFinder() {
       setNotice(picked.length === 1 ? 'Marketplace skill copied' : `Copied ${picked.length} marketplace skills`)
     } catch {
       setNotice(saved)
+    }
+  }
+
+  async function downloadPhotos() {
+    if (!photoSlugs.length || downloadingPhotos) return
+    setDownloadingPhotos(true)
+    setError(null)
+    try {
+      const response = await fetch('/api/re/gallery', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slugs: photoSlugs }),
+      })
+      if (!response.ok) {
+        const body = await response.json().catch(() => null)
+        throw new Error(body?.error || 'Could not download photos')
+      }
+      const blob = await response.blob()
+      const count = response.headers.get('X-Gallery-Count') || String(blob.size)
+      const missing = decodeURIComponent(response.headers.get('X-Gallery-Missing') || '')
+      const disposition = response.headers.get('Content-Disposition') || ''
+      const filename = /filename="([^"]+)"/.exec(disposition)?.[1] || 'gallery-photos.zip'
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = filename
+      link.click()
+      URL.revokeObjectURL(url)
+      setNotice(missing ? `Downloaded ${count} photos. No gallery for ${missing}.` : `Downloaded ${count} photos`)
+    } catch (downloadError) {
+      setError(downloadError instanceof Error ? downloadError.message : 'Could not download photos')
+    } finally {
+      setDownloadingPhotos(false)
     }
   }
 
@@ -507,6 +542,15 @@ export default function ApartmentFinder() {
             </button>
             <button type="button" className={styles.button} disabled={!picked.length} onClick={downloadAdSkill}>
               {picked.length > 1 ? `Ad skill (${picked.length})` : 'Ad skill'}
+            </button>
+            <button
+              type="button"
+              className={styles.button}
+              disabled={!photoSlugs.length || downloadingPhotos}
+              title="Download the community gallery for the selected units"
+              onClick={downloadPhotos}
+            >
+              {downloadingPhotos ? 'Downloading…' : photoSlugs.length > 1 ? `Photos (${photoSlugs.length})` : 'Photos'}
             </button>
             <button type="button" className={`${styles.button} ${styles.buttonPrimary}`} onClick={refresh} disabled={refreshing}>
               {refreshing ? 'Refreshing…' : 'Refresh'}
