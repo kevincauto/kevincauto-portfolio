@@ -159,7 +159,9 @@ function unitFacts(unit: ListedUnit, community: CommunityProfile | undefined): s
     unit.description || 'No unit description was supplied. Do not invent unit features.',
     '',
     '### Applicant qualifications',
-    '- Minimum credit score: 650.',
+    '- Must pass a background check and a credit check.',
+    '- No charge-offs, collections, prior evictions, bankruptcies, or felonies.',
+    '- Do not state a minimum credit score.',
     `- Gross monthly income of at least 3× the monthly base rent (${money(unit.rent * 3)}). Use the full base rent for this test, not the net effective rent.`,
     '- Include these qualifications in every ad. Do not invent any other screening rule.',
     '',
@@ -206,7 +208,7 @@ description: Write one Facebook Marketplace rental ad for this unit using only t
 
 # Confirmed listing facts
 
-Use only the facts in this section, plus the writing rules below. Omit anything marked unknown. Do not invent square footage, bathroom counts, fees, renovation details, availability, or travel times. Applicant qualifications are the 650 credit score and 3× rent stated below.
+Use only the facts in this section, plus the writing rules below. Omit anything marked unknown. Do not invent square footage, bathroom counts, fees, renovation details, availability, or travel times. Applicant qualifications are the background and credit check and the 3× rent requirement stated below. Do not state a minimum credit score.
 
 ${unitFacts(unit, community)}
 
@@ -252,7 +254,7 @@ Priority when sources disagree:
 
 Do not advertise a select-home feature unless this unit’s description confirms it. Do not advertise in-unit laundry, a patio, a balcony, a private entrance, or a particular flooring unless the facts above confirm it for this unit. Do not advertise a future amenity as available. Do not describe the home as luxury unless the confirmed features support it.
 
-Omit unknown details. Never invent pricing. Use the 650 credit score and 3× base-rent income requirement in the facts, and do not add any other screening rule.
+Omit unknown details. Never invent pricing. Use the background check, credit check, and 3× base-rent income requirement in the facts. Do not state a minimum credit score, and do not add any other screening rule.
 
 ## Headline
 
@@ -309,7 +311,7 @@ Then cover these subjects, in an order you may vary. In the advertisement, forma
 - Apartment features confirmed for this unit, including bedrooms, bathrooms, and square footage when known
 - Community amenities that are actually confirmed
 - Location, using the city, county, and the community’s published location notes. For every ad, consider Conshohocken, King of Prussia, Philadelphia, and the Main Line, and mention them only when geographically reasonable. Other nearby markets, such as Plymouth Meeting, Blue Bell, Wayne, Ardmore, Bryn Mawr, Norristown, Malvern, Phoenixville, West Chester, Collegeville, Ambler, and North Wales, belong only when a renter might actually search them together with this address. Never imply the home is in a town where it is not. Do not add drive times that are not in the facts. Mention a highway or SEPTA station only when the stored location notes support it. Do not call a neighborhood safe. Do not describe the ideal resident by age, family status, religion, or any other protected characteristic. Do not use phrases such as "perfect for young professionals," "ideal for singles," "adults only," "no children," or "perfect for couples."
-- Applicant qualifications: a 650 credit score and income of at least 3× the monthly base rent
+- Applicant qualifications: a passed background check and credit check, with no charge-offs, collections, prior evictions, bankruptcies, or felonies, and income of at least 3× the monthly base rent. Do not mention a credit score number.
 - A call to action inviting a message or a tour. Ask for a move-in date when that fits. Vary the wording.
 
 Skip a section when the facts do not support it.
