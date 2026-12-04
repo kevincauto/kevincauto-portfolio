@@ -14,11 +14,9 @@ import {
   activeFilterCount,
   applyQuery,
   bedsLabel,
-  countsByProperty,
   COUNTIES,
   defaultDir,
   defaultFilters,
-  dirLabel,
   filtersFromSearchParams,
   filtersToQuery,
   formatDate,
@@ -35,6 +33,10 @@ import {
 } from '@/lib/galman/query'
 import styles from './ApartmentFinder.module.css'
 
+function placeName(item: { city: string; neighborhood?: string }) {
+  return item.neighborhood || item.city
+}
+
 function fullAddress(unit: { address: string; city: string; state: string; zip: string }) {
   const region = [unit.state, unit.zip].filter(Boolean).join(' ')
   const place = [unit.city, region].filter(Boolean).join(', ')
@@ -46,16 +48,7 @@ const PropertyMap = dynamic(() => import('./PropertyMap'), {
   loading: () => <div className={styles.mapFallback}>Loading map…</div>,
 })
 
-const SORT_OPTIONS: { value: SortKey; label: string }[] = [
-  { value: 'rent', label: 'Price' },
-  { value: 'net', label: 'Net effective' },
-  { value: 'netb', label: 'Net effective / bedroom' },
-  { value: 'beds', label: 'Bedrooms' },
-  { value: 'sqft', label: 'Square feet' },
-  { value: 'available', label: 'Available date' },
-  { value: 'distance', label: 'Distance' },
-  { value: 'property', label: 'Property' },
-]
+const RADIUS_OPTIONS = [1, 3, 5, 10, 15, 25]
 
 const BED_OPTIONS = [
   { value: 0, label: 'Studio' },
@@ -92,12 +85,12 @@ export default function ApartmentFinder() {
   const [showMap, setShowMap] = useState(false)
   const [openRows, setOpenRows] = useState<Set<string>>(new Set())
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [radiusNudge, setRadiusNudge] = useState(false)
   const [placeQuery, setPlaceQuery] = useState(filters.near)
   const [suggestions, setSuggestions] = useState<Suggestion[]>([])
   const [suggestOpen, setSuggestOpen] = useState(false)
   const [placeFocused, setPlaceFocused] = useState(false)
   const [geoError, setGeoError] = useState<string | null>(null)
-  const [propertyQuery, setPropertyQuery] = useState('')
   const [jumpDraft, setJumpDraft] = useState<string | null>(null)
   const [jumpOpen, setJumpOpen] = useState(false)
   const [jumpIndex, setJumpIndex] = useState(0)
@@ -106,17 +99,12 @@ export default function ApartmentFinder() {
   const [copiedAddress, setCopiedAddress] = useState<string | null>(null)
   const [downloadingPhotos, setDownloadingPhotos] = useState(false)
   const [now, setNow] = useState(() => Date.now())
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
 
   useLayoutEffect(() => {
-    const saved = window.localStorage.getItem('re-theme')
-    if (saved === 'light' || saved === 'dark') setTheme(saved)
+    document.documentElement.dataset.reTheme = 'dark'
+    document.body.classList.add(styles.reBody)
+    window.localStorage.removeItem('re-theme')
   }, [])
-
-  useLayoutEffect(() => {
-    document.documentElement.dataset.reTheme = theme
-    document.body.classList.toggle(styles.reBody, theme === 'dark')
-  }, [theme])
 
   useLayoutEffect(() => {
     return () => {
@@ -125,13 +113,7 @@ export default function ApartmentFinder() {
     }
   }, [])
 
-  function toggleTheme() {
-    const next = theme === 'dark' ? 'light' : 'dark'
-    setTheme(next)
-    window.localStorage.setItem('re-theme', next)
-  }
-
-  const pageClass = theme === 'light' ? `${styles.page} ${styles.light}` : styles.page
+  const pageClass = styles.page
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30000)
@@ -208,7 +190,6 @@ export default function ApartmentFinder() {
 
   const visible = useMemo(() => (data ? applyQuery(data.units, filters) : []), [data, filters])
   const summary = useMemo(() => summarize(visible), [visible])
-  const propertyCounts = useMemo(() => (data ? countsByProperty(data.units, filters) : new Map<string, number>()), [data, filters])
   const counties = useMemo(() => {
     const present = new Set(data?.units.map((unit) => unit.county))
     return COUNTIES.filter((county) => present.has(county))
@@ -226,7 +207,7 @@ export default function ApartmentFinder() {
       slug: group[0].slug,
       name: group[0].propertyName,
       address: group[0].address,
-      city: group[0].city,
+      city: placeName(group[0]),
       lat: group[0].lat as number,
       lng: group[0].lng as number,
       count: group.length,
@@ -248,7 +229,9 @@ export default function ApartmentFinder() {
     setRefreshing(true)
     setError(null)
     try {
-      const response = await fetch('/api/re/units?fresh=1', { cache: 'no-store' })
+      const response = await fetch('/api/re/units?fresh=1', {
+        cache: 'no-store',
+      })
       const body = await response.json()
       if (!response.ok) throw new Error(body?.error || 'Could not refresh availability')
       setData(body)
@@ -363,10 +346,11 @@ export default function ApartmentFinder() {
 
   function toggleCounty(county: string) {
     setFilters((current) => {
-      const selected = current.counties.includes(county)
-        ? current.counties.filter((value) => value !== county)
-        : [...current.counties, county]
-      return { ...current, counties: COUNTIES.filter((value) => selected.includes(value)) }
+      const selected = current.counties.includes(county) ? current.counties.filter((value) => value !== county) : [...current.counties, county]
+      return {
+        ...current,
+        counties: COUNTIES.filter((value) => selected.includes(value)),
+      }
     })
   }
 
@@ -375,14 +359,6 @@ export default function ApartmentFinder() {
       ...current,
       favorites: !current.favorites,
       props: current.favorites ? current.props : [],
-    }))
-  }
-
-  function toggleProperty(slug: string) {
-    setFilters((current) => ({
-      ...current,
-      favorites: false,
-      props: current.favorites ? [slug] : current.props.includes(slug) ? current.props.filter((value) => value !== slug) : [...current.props, slug],
     }))
   }
 
@@ -396,7 +372,11 @@ export default function ApartmentFinder() {
 
   function jumpToProperty(slug: string) {
     setFilters((current) => {
-      if (!jumpRestore.current) jumpRestore.current = { favorites: current.favorites, props: current.props }
+      if (!jumpRestore.current)
+        jumpRestore.current = {
+          favorites: current.favorites,
+          props: current.props,
+        }
       return { ...current, favorites: false, props: [slug] }
     })
     setJumpDraft(null)
@@ -415,7 +395,7 @@ export default function ApartmentFinder() {
 
   function sortBy(sort: SortKey) {
     setFilters((current) =>
-      current.sort === sort ? { ...current, dir: current.dir === 'asc' ? 'desc' : 'asc' } : { ...current, sort, dir: defaultDir(sort) }
+      current.sort === sort ? { ...current, dir: current.dir === 'asc' ? 'desc' : 'asc' } : { ...current, sort, dir: defaultDir(sort) },
     )
   }
 
@@ -431,7 +411,7 @@ export default function ApartmentFinder() {
         setGeoError(null)
       },
       () => setGeoError('Location permission was blocked.'),
-      { enableHighAccuracy: false, timeout: 8000 }
+      { enableHighAccuracy: false, timeout: 8000 },
     )
   }
 
@@ -451,7 +431,6 @@ export default function ApartmentFinder() {
   function resetFilters() {
     setFilters(defaultFilters)
     setPlaceQuery('')
-    setPropertyQuery('')
     setSelected(new Set())
   }
 
@@ -511,13 +490,6 @@ export default function ApartmentFinder() {
   }
 
   const failed = data.properties.filter((property) => !property.ok)
-  const propertyQueryText = propertyQuery.trim().toLowerCase()
-  const properties = data.properties
-    .filter((property) => property.ok)
-    .filter((property) => {
-      if (!propertyQueryText) return true
-      return `${property.name} ${property.city} ${property.address}`.toLowerCase().includes(propertyQueryText)
-    })
   const located = filters.lat != null && filters.lng != null
   const filterCount = activeFilterCount(filters)
 
@@ -529,14 +501,10 @@ export default function ApartmentFinder() {
             <p className={styles.kicker}>Galman Group · Pennsylvania</p>
             <h1>Available apartments</h1>
             <p className={styles.lede}>
-              Every open unit in Philadelphia and the suburbs, sorted the way you actually search.
-              Updated {relativeTime(data.fetchedAt, now)}.
+              Every open unit in Philadelphia and the suburbs, sorted the way you actually search. Updated {relativeTime(data.fetchedAt, now)}.
             </p>
           </div>
           <div className={styles.actions}>
-            <button type="button" className={styles.button} onClick={toggleTheme}>
-              {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-            </button>
             <button type="button" className={`${styles.button} ${styles.mobileFilters}`} onClick={() => setFiltersOpen((open) => !open)}>
               Filters{filterCount ? ` (${filterCount})` : ''}
             </button>
@@ -576,22 +544,17 @@ export default function ApartmentFinder() {
         {error && <p className={styles.banner}>{error}</p>}
         {failed.length > 0 && (
           <p className={styles.banner}>
-            {failed.length === 1 ? '1 property' : `${failed.length} properties`} did not load:{' '}
-            {failed.map((property) => property.name).join(', ')}. Refresh to try them again.
+            {failed.length === 1 ? '1 property' : `${failed.length} properties`} did not load: {failed.map((property) => property.name).join(', ')}.
+            Refresh to try them again.
           </p>
         )}
 
-        <div className={styles.workspace}>
-          <aside className={`${styles.filters} ${filtersOpen ? styles.filtersOpen : ''}`}>
-            <div className={styles.filterHead}>
-              <h2>Search</h2>
-              <button type="button" className={styles.linkish} onClick={resetFilters}>
-                Reset
-              </button>
-            </div>
-
-            <div className={styles.group}>
-              <label htmlFor="near">Location</label>
+        <section className={`${styles.searchPanel} ${filtersOpen ? styles.searchOpen : ''}`} aria-label="Search and filters">
+          <div className={styles.searchRow}>
+            <div className={`${styles.field} ${styles.fieldWide}`}>
+              <label htmlFor="near" className={styles.label}>
+                Location
+              </label>
               <div className={styles.suggest}>
                 <input
                   id="near"
@@ -646,47 +609,91 @@ export default function ApartmentFinder() {
                     Clear location
                   </button>
                 )}
+                {geoError && <span className={styles.hint}>{geoError}</span>}
               </div>
-              {geoError && <p className={styles.hint}>{geoError}</p>}
             </div>
 
-            <div className={styles.group}>
-              <div className={styles.sliderMeta}>
-                <span className={styles.label}>Radius</span>
-                <span>{filters.radius} mi</span>
-              </div>
-              <input
-                className={styles.slider}
-                type="range"
-                min={0.5}
-                max={25}
-                step={0.5}
-                value={filters.radius}
-                aria-label="Search radius in miles"
-                disabled={!located}
-                onChange={(event) => setFilters((current) => ({ ...current, radius: Number(event.target.value) }))}
+            <label className={styles.field}>
+              <span className={styles.label}>Radius</span>
+              <select
+                className={styles.select}
+                value={located ? filters.radius : ''}
+                title="Straight-line distance from your location"
+                onChange={(event) => {
+                  if (event.target.value === '') return
+                  setFilters((current) => ({
+                    ...current,
+                    radius: Number(event.target.value),
+                  }))
+                  if (!located) {
+                    setRadiusNudge(true)
+                    document.getElementById('near')?.focus()
+                  }
+                }}
+              >
+                {!located && <option value="">Any distance</option>}
+                {(RADIUS_OPTIONS.includes(filters.radius) ? RADIUS_OPTIONS : [...RADIUS_OPTIONS, filters.radius].sort((a, b) => a - b)).map(
+                  (miles) => (
+                    <option key={miles} value={miles}>
+                      {miles} mi
+                    </option>
+                  ),
+                )}
+              </select>
+              {!located && radiusNudge && <span className={styles.hint}>Add a location to use {filters.radius} mi</span>}
+            </label>
+
+            <div className={`${styles.field} ${styles.fieldWide}`}>
+              <PropertyJump
+                properties={data.properties}
+                selectedSlug={filters.props.length === 1 ? filters.props[0] : ''}
+                draft={jumpDraft}
+                open={jumpOpen}
+                activeIndex={jumpIndex}
+                onDraft={(value) => {
+                  setJumpDraft(value)
+                  setJumpOpen(true)
+                  setJumpIndex(0)
+                  if (!value.trim() && (jumpRestore.current || filters.props.length === 1)) clearPropertyJump()
+                }}
+                onOpen={(editing) => {
+                  setJumpDraft(editing)
+                  setJumpOpen(true)
+                  setJumpIndex(0)
+                }}
+                onClose={() => {
+                  setJumpOpen(false)
+                  setJumpDraft(null)
+                }}
+                onMove={setJumpIndex}
+                onChoose={jumpToProperty}
+                onClear={clearPropertyJump}
               />
-              <div className={styles.presets}>
-                {[1, 3, 5, 10, 15].map((miles) => (
-                  <button
-                    type="button"
-                    key={miles}
-                    aria-pressed={filters.radius === miles}
-                    disabled={!located}
-                    onClick={() => setFilters((current) => ({ ...current, radius: miles }))}
-                  >
-                    {miles} mi
-                  </button>
-                ))}
-              </div>
-              <p className={styles.hint}>
-                {located ? 'Straight-line distance. Click the map to move the pin.' : 'Set a location to filter by distance.'}
-              </p>
             </div>
 
-            <div className={styles.group}>
+            <div className={`${styles.field} ${styles.fieldWide}`}>
+              <label htmlFor="keyword" className={styles.label}>
+                Keyword
+              </label>
+              <input
+                id="keyword"
+                className={styles.input}
+                placeholder="washer, patio, den…"
+                value={filters.q}
+                onChange={(event) =>
+                  setFilters((current) => ({
+                    ...current,
+                    q: event.target.value,
+                  }))
+                }
+              />
+            </div>
+          </div>
+
+          <div className={styles.searchRow}>
+            <div className={styles.field}>
               <span className={styles.label}>Rent</span>
-              <div className={styles.row2}>
+              <div className={styles.pair}>
                 <input
                   className={styles.input}
                   type="number"
@@ -696,7 +703,10 @@ export default function ApartmentFinder() {
                   aria-label="Minimum rent"
                   value={filters.min ?? ''}
                   onChange={(event) =>
-                    setFilters((current) => ({ ...current, min: event.target.value === '' ? null : Number(event.target.value) }))
+                    setFilters((current) => ({
+                      ...current,
+                      min: event.target.value === '' ? null : Number(event.target.value),
+                    }))
                   }
                 />
                 <input
@@ -708,101 +718,100 @@ export default function ApartmentFinder() {
                   aria-label="Maximum rent"
                   value={filters.max ?? ''}
                   onChange={(event) =>
-                    setFilters((current) => ({ ...current, max: event.target.value === '' ? null : Number(event.target.value) }))
+                    setFilters((current) => ({
+                      ...current,
+                      max: event.target.value === '' ? null : Number(event.target.value),
+                    }))
                   }
                 />
               </div>
             </div>
 
-            <div className={styles.group}>
+            <div className={styles.field}>
               <span className={styles.label}>Bedrooms</span>
               <div className={styles.segment}>
                 {BED_OPTIONS.map((option) => (
-                  <button
-                    type="button"
-                    key={option.value}
-                    aria-pressed={filters.beds.includes(option.value)}
-                    onClick={() => toggleBed(option.value)}
-                  >
+                  <button type="button" key={option.value} aria-pressed={filters.beds.includes(option.value)} onClick={() => toggleBed(option.value)}>
                     {option.label}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className={styles.group}>
-              <button
-                type="button"
-                className={filters.favorites ? styles.textOn : styles.linkish}
-                aria-pressed={filters.favorites}
-                onClick={toggleFavorites}
+            <label className={styles.field}>
+              <span className={styles.label}>Baths</span>
+              <select
+                className={styles.select}
+                value={filters.baths ?? ''}
+                onChange={(event) =>
+                  setFilters((current) => ({
+                    ...current,
+                    baths: event.target.value === '' ? null : Number(event.target.value),
+                  }))
+                }
               >
-                Favorites
-              </button>
-              <button
-                type="button"
-                className={filters.laundry ? styles.textOn : styles.linkish}
-                aria-pressed={filters.laundry}
-                onClick={() => setFilters((current) => ({ ...current, laundry: !current.laundry }))}
-              >
-                In-unit laundry
-              </button>
-            </div>
+                <option value="">Any</option>
+                <option value="1">1+</option>
+                <option value="1.5">1.5+</option>
+                <option value="2">2+</option>
+                <option value="2.5">2.5+</option>
+              </select>
+            </label>
 
-            <div className={styles.row2}>
-              <label className={styles.group}>
-                <span className={styles.label}>Baths</span>
-                <select
-                  className={styles.select}
-                  value={filters.baths ?? ''}
-                  onChange={(event) =>
-                    setFilters((current) => ({ ...current, baths: event.target.value === '' ? null : Number(event.target.value) }))
-                  }
-                >
-                  <option value="">Any</option>
-                  <option value="1">1+</option>
-                  <option value="1.5">1.5+</option>
-                  <option value="2">2+</option>
-                  <option value="2.5">2.5+</option>
-                </select>
-              </label>
-              <label className={styles.group}>
-                <span className={styles.label}>Min sq ft</span>
-                <input
-                  className={styles.input}
-                  type="number"
-                  min={0}
-                  inputMode="numeric"
-                  placeholder="Any"
-                  value={filters.sqft ?? ''}
-                  onChange={(event) =>
-                    setFilters((current) => ({ ...current, sqft: event.target.value === '' ? null : Number(event.target.value) }))
-                  }
-                />
-              </label>
-            </div>
+            <label className={styles.field}>
+              <span className={styles.label}>Min sq ft</span>
+              <input
+                className={`${styles.input} ${styles.short}`}
+                type="number"
+                min={0}
+                inputMode="numeric"
+                placeholder="Any"
+                value={filters.sqft ?? ''}
+                onChange={(event) =>
+                  setFilters((current) => ({
+                    ...current,
+                    sqft: event.target.value === '' ? null : Number(event.target.value),
+                  }))
+                }
+              />
+            </label>
 
-            <div className={styles.group}>
+            <div className={styles.field}>
               <label htmlFor="available-by" className={styles.label}>
                 Available by
               </label>
-              <input
-                id="available-by"
-                className={styles.input}
-                type="date"
-                value={filters.by}
-                onChange={(event) => setFilters((current) => ({ ...current, by: event.target.value }))}
-              />
-              <button
-                type="button"
-                className={filters.by === todayIso() ? styles.textOn : styles.linkish}
-                onClick={() => setFilters((current) => ({ ...current, by: current.by === todayIso() ? '' : todayIso() }))}
-              >
-                Available now
-              </button>
+              <div className={styles.pair}>
+                <input
+                  id="available-by"
+                  className={styles.input}
+                  type="date"
+                  value={filters.by}
+                  onChange={(event) =>
+                    setFilters((current) => ({
+                      ...current,
+                      by: event.target.value,
+                    }))
+                  }
+                />
+                <button
+                  type="button"
+                  className={styles.button}
+                  aria-pressed={filters.by === todayIso()}
+                  onClick={() =>
+                    setFilters((current) => ({
+                      ...current,
+                      by: current.by === todayIso() ? '' : todayIso(),
+                    }))
+                  }
+                >
+                  Now
+                </button>
+              </div>
             </div>
+          </div>
 
-            <div className={styles.group}>
+          <div className={styles.searchRow}>
+            <div className={styles.field}>
               <span className={styles.label}>Region</span>
               <div className={styles.segment}>
                 {(
@@ -824,98 +833,20 @@ export default function ApartmentFinder() {
               </div>
             </div>
 
-            <div className={styles.group}>
+            <div className={styles.field}>
               <span className={styles.label}>County</span>
-              <div className={`${styles.segment} ${styles.counties}`}>
+              <div className={styles.segment}>
                 {counties.map((county) => (
-                  <button
-                    type="button"
-                    key={county}
-                    aria-pressed={filters.counties.includes(county)}
-                    onClick={() => toggleCounty(county)}
-                  >
+                  <button type="button" key={county} aria-pressed={filters.counties.includes(county)} onClick={() => toggleCounty(county)}>
                     {county}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className={styles.group}>
-              <label htmlFor="keyword" className={styles.label}>
-                Keyword
-              </label>
-              <input
-                id="keyword"
-                className={styles.input}
-                placeholder="washer, patio, den…"
-                value={filters.q}
-                onChange={(event) => setFilters((current) => ({ ...current, q: event.target.value }))}
-              />
-            </div>
-
-            <div className={styles.group}>
-              <label htmlFor="property-find" className={styles.label}>
-                Properties
-              </label>
-              <input
-                id="property-find"
-                className={styles.input}
-                placeholder="Filter the list"
-                value={propertyQuery}
-                onChange={(event) => setPropertyQuery(event.target.value)}
-              />
-              <div className={styles.propertyList}>
-                <PropertyGroup
-                  title="Philadelphia"
-                  properties={properties.filter((property) => property.region === 'city')}
-                  counts={propertyCounts}
-                  selected={filters.props}
-                  onToggle={toggleProperty}
-                />
-                <PropertyGroup
-                  title="Suburbs"
-                  properties={properties.filter((property) => property.region === 'suburbs')}
-                  counts={propertyCounts}
-                  selected={filters.props}
-                  onToggle={toggleProperty}
-                />
-              </div>
-            </div>
-          </aside>
-
-          <section className={styles.main}>
-            <div className={styles.stats}>
-              <Stat label="Units" value={String(summary.count)} />
-              <Stat label="Properties" value={String(summary.properties)} />
-              <Stat label="Median rent" value={summary.median == null ? '—' : money(summary.median)} />
-              <Stat label="Studio from" value={summary.studio == null ? '—' : money(summary.studio)} />
-              <Stat label="1 bed from" value={summary.one == null ? '—' : money(summary.one)} />
-              <Stat label="2 bed from" value={summary.two == null ? '—' : money(summary.two)} />
-            </div>
-
-            {showMap && (
-              <div className={styles.mapFrame}>
-                <PropertyMap
-                  properties={mapProperties}
-                  center={located ? { lat: filters.lat as number, lng: filters.lng as number } : null}
-                  radiusMiles={filters.radius}
-                  highlightSlug={hoverSlug}
-                  activeSlugs={filters.props}
-                  onPickCenter={(lat, lng) => {
-                    setFilters((current) => locationPatch(current, lat, lng, 'Dropped pin'))
-                    setPlaceQuery('Dropped pin')
-                  }}
-                  onSelectProperty={focusProperty}
-                  theme={theme}
-                />
-              </div>
-            )}
-
-            <div className={styles.toolbar}>
-              <div className={styles.toolbarLeft}>
-                <button type="button" className={styles.button} aria-pressed={showMap} onClick={() => setShowMap((open) => !open)}>
-                  {showMap ? 'Hide map' : 'Show map'}
-                </button>
+            <div className={styles.field}>
+              <span className={styles.label}>Only show</span>
+              <div className={styles.toggles}>
                 <button type="button" className={styles.button} aria-pressed={filters.favorites} onClick={toggleFavorites}>
                   Favorites
                 </button>
@@ -923,300 +854,300 @@ export default function ApartmentFinder() {
                   type="button"
                   className={styles.button}
                   aria-pressed={filters.laundry}
-                  onClick={() => setFilters((current) => ({ ...current, laundry: !current.laundry }))}
+                  onClick={() =>
+                    setFilters((current) => ({
+                      ...current,
+                      laundry: !current.laundry,
+                    }))
+                  }
                 >
                   In-unit laundry
                 </button>
-                <strong>
-                  {summary.count} unit{summary.count === 1 ? '' : 's'}
-                </strong>
-                <span className={styles.hint}>at {summary.properties} properties</span>
-                {summary.three != null && <span className={styles.hint}>3+ from {money(summary.three)}</span>}
-              </div>
-              <div className={styles.toolbarRight}>
-                <label className={styles.sortLabel}>
-                  Sort
-                  <select
-                    className={styles.select}
-                    value={filters.sort}
-                    onChange={(event) => {
-                      const sort = event.target.value as SortKey
-                      setFilters((current) => ({ ...current, sort, dir: current.sort === sort ? current.dir : defaultDir(sort) }))
-                    }}
-                  >
-                    {SORT_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button type="button" className={styles.button} onClick={() => setFilters((current) => ({ ...current, dir: current.dir === 'asc' ? 'desc' : 'asc' }))}>
-                  {dirLabel(filters.sort, filters.dir)}
+                <button
+                  type="button"
+                  className={styles.button}
+                  aria-pressed={filters.pets}
+                  onClick={() =>
+                    setFilters((current) => ({
+                      ...current,
+                      pets: !current.pets,
+                    }))
+                  }
+                >
+                  Pets
                 </button>
-                <label className={styles.sortLabel}>
-                  Then
-                  <select
-                    className={styles.select}
-                    value={filters.then}
-                    onChange={(event) => setFilters((current) => ({ ...current, then: event.target.value as SortKey | '' }))}
-                  >
-                    <option value="">None</option>
-                    {SORT_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <div className={styles.segment}>
-                  <button type="button" aria-pressed={filters.view === 'table'} onClick={() => setFilters((current) => ({ ...current, view: 'table' }))}>
-                    Table
-                  </button>
-                  <button type="button" aria-pressed={filters.view === 'cards'} onClick={() => setFilters((current) => ({ ...current, view: 'cards' }))}>
-                    Cards
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className={styles.button}
+                  aria-pressed={filters.freeParking}
+                  onClick={() =>
+                    setFilters((current) => ({
+                      ...current,
+                      freeParking: !current.freeParking,
+                    }))
+                  }
+                >
+                  Free parking
+                </button>
               </div>
             </div>
 
-            <ActiveChips filters={filters} onChange={setFilters} onClearNear={clearLocation} />
+            <button type="button" className={`${styles.linkish} ${styles.reset}`} onClick={resetFilters}>
+              Reset all
+            </button>
+          </div>
+        </section>
 
-            <PropertyJump
-              properties={data.properties}
-              selectedSlug={filters.props.length === 1 ? filters.props[0] : ''}
-              draft={jumpDraft}
-              open={jumpOpen}
-              activeIndex={jumpIndex}
-              onDraft={(value) => {
-                setJumpDraft(value)
-                setJumpOpen(true)
-                setJumpIndex(0)
-                if (!value.trim() && (jumpRestore.current || filters.props.length === 1)) clearPropertyJump()
-              }}
-              onOpen={(editing) => {
-                setJumpDraft(editing)
-                setJumpOpen(true)
-                setJumpIndex(0)
-              }}
-              onClose={() => {
-                setJumpOpen(false)
-                setJumpDraft(null)
-              }}
-              onMove={setJumpIndex}
-              onChoose={jumpToProperty}
-              onClear={clearPropertyJump}
-            />
+        <ActiveChips filters={filters} onChange={setFilters} onClearNear={clearLocation} />
 
-            {visible.length === 0 ? (
-              <div className={styles.empty}>
-                <p>No units match this search.</p>
-                <button type="button" className={styles.button} onClick={resetFilters}>
-                  Clear filters
+        <section className={styles.results}>
+          <div className={styles.toolbar}>
+            <div className={styles.toolbarLeft}>
+              <strong>
+                {summary.count} unit{summary.count === 1 ? '' : 's'}
+              </strong>
+              <span className={styles.hint}>at {summary.properties} properties</span>
+              {summary.three != null && <span className={styles.hint}>3+ from {money(summary.three)}</span>}
+            </div>
+            <div className={styles.toolbarRight}>
+              <button type="button" className={styles.button} aria-pressed={showMap} onClick={() => setShowMap((open) => !open)}>
+                {showMap ? 'Hide map' : 'Show map'}
+              </button>
+              <div className={styles.segment}>
+                <button
+                  type="button"
+                  aria-pressed={filters.view === 'table'}
+                  onClick={() => setFilters((current) => ({ ...current, view: 'table' }))}
+                >
+                  Table
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={filters.view === 'cards'}
+                  onClick={() => setFilters((current) => ({ ...current, view: 'cards' }))}
+                >
+                  Cards
                 </button>
               </div>
-            ) : filters.view === 'table' ? (
-              <div className={styles.tableWrap}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th />
-                      <th>
-                        <input className={styles.check} type="checkbox" checked={allVisibleSelected} onChange={toggleAll} aria-label="Select all visible units" />
-                      </th>
-                      <SortHeader label="Property" sort="property" filters={filters} onSort={sortBy} />
-                      <SortHeader label="Beds" sort="beds" filters={filters} onSort={sortBy} />
-                      <th>Baths</th>
-                      <SortHeader label="Rent" sort="rent" filters={filters} onSort={sortBy} />
-                      <SortHeader label="Net" sort="net" filters={filters} onSort={sortBy} />
-                      <SortHeader label="Net/bed" sort="netb" filters={filters} onSort={sortBy} />
-                      <th>Special</th>
-                      <SortHeader label="Available" sort="available" filters={filters} onSort={sortBy} />
-                      <th>Laundry</th>
-                      <th title="Whether pets are allowed">Pets</th>
-                      <th title="Free off-street parking">Parking</th>
-                      <SortHeader label="Sq ft" sort="sqft" filters={filters} onSort={sortBy} />
-                      <th>Unit</th>
-                      {located && <SortHeader label="Distance" sort="distance" filters={filters} onSort={sortBy} />}
-                      <th>On-Site</th>
-                      <th>Galman</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visible.map((unit) => {
-                      const key = unitKey(unit)
-                      const available = formatDate(unit.availableDate)
-                      const open = openRows.has(key)
-                      const columns = located ? 18 : 17
-                      const special = unitSpecial(unit.description)
-                      const canExpand = Boolean(unit.description || unit.floorPlan)
-                      return (
-                        <Fragment key={key}>
-                          <tr
-                            className={hoverSlug === unit.slug ? styles.rowHot : undefined}
-                            onMouseEnter={() => setHoverSlug(unit.slug)}
-                            onMouseLeave={() => setHoverSlug((current) => (current === unit.slug ? null : current))}
-                            onClick={() => {
-                              if (canExpand) toggleRow(key)
-                            }}
+            </div>
+          </div>
+
+          {showMap && (
+            <div className={styles.mapFrame}>
+              <PropertyMap
+                properties={mapProperties}
+                center={located ? { lat: filters.lat as number, lng: filters.lng as number } : null}
+                radiusMiles={filters.radius}
+                highlightSlug={hoverSlug}
+                activeSlugs={filters.props}
+                onPickCenter={(lat, lng) => {
+                  setFilters((current) => locationPatch(current, lat, lng, 'Dropped pin'))
+                  setPlaceQuery('Dropped pin')
+                }}
+                onSelectProperty={focusProperty}
+                theme="dark"
+              />
+            </div>
+          )}
+
+          {visible.length === 0 ? (
+            <div className={styles.empty}>
+              <p>No units match this search.</p>
+              <button type="button" className={styles.button} onClick={resetFilters}>
+                Clear filters
+              </button>
+            </div>
+          ) : filters.view === 'table' ? (
+            <div className={styles.tableWrap}>
+              <table>
+                <thead>
+                  <tr>
+                    <th />
+                    <th>
+                      <input
+                        className={styles.check}
+                        type="checkbox"
+                        checked={allVisibleSelected}
+                        onChange={toggleAll}
+                        aria-label="Select all visible units"
+                      />
+                    </th>
+                    <SortHeader label="Property" sort="property" filters={filters} onSort={sortBy} />
+                    <SortHeader label="Beds" sort="beds" filters={filters} onSort={sortBy} />
+                    <th>Baths</th>
+                    <SortHeader label="Rent" sort="rent" filters={filters} onSort={sortBy} />
+                    <SortHeader label="Net" sort="net" filters={filters} onSort={sortBy} />
+                    <SortHeader label="Net/bed" sort="netb" filters={filters} onSort={sortBy} />
+                    <th>Special</th>
+                    <SortHeader label="Available" sort="available" filters={filters} onSort={sortBy} />
+                    <th>Laundry</th>
+                    <th title="Whether pets are allowed">Pets</th>
+                    <th title="Free off-street parking">Parking</th>
+                    <SortHeader label="Sq ft" sort="sqft" filters={filters} onSort={sortBy} />
+                    <th>Unit</th>
+                    {located && <SortHeader label="Distance" sort="distance" filters={filters} onSort={sortBy} />}
+                    <th>On-Site</th>
+                    <th>Galman</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((unit) => {
+                    const key = unitKey(unit)
+                    const available = formatDate(unit.availableDate)
+                    const open = openRows.has(key)
+                    const columns = located ? 18 : 17
+                    const special = unitSpecial(unit.description)
+                    const canExpand = Boolean(unit.description || unit.floorPlan)
+                    return (
+                      <Fragment key={key}>
+                        <tr
+                          className={hoverSlug === unit.slug ? styles.rowHot : undefined}
+                          onMouseEnter={() => setHoverSlug(unit.slug)}
+                          onMouseLeave={() => setHoverSlug((current) => (current === unit.slug ? null : current))}
+                          onClick={() => {
+                            if (canExpand) toggleRow(key)
+                          }}
+                        >
+                          <td>
+                            {canExpand ? (
+                              <button
+                                type="button"
+                                className={styles.expander}
+                                aria-expanded={open}
+                                aria-label={open ? `Hide description for ${unit.unit}` : `Show description for ${unit.unit}`}
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  toggleRow(key)
+                                }}
+                              >
+                                {open ? '▾' : '▸'}
+                              </button>
+                            ) : null}
+                          </td>
+                          <td>
+                            <input
+                              className={styles.check}
+                              type="checkbox"
+                              checked={selected.has(key)}
+                              onClick={(event) => event.stopPropagation()}
+                              onChange={() => toggleUnit(key)}
+                              aria-label={`Select ${unit.unit} at ${unit.propertyName}`}
+                            />
+                          </td>
+                          <td className={styles.compactCell}>
+                            <span className={styles.propertyName}>
+                              <button
+                                type="button"
+                                className={styles.propertyButton}
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  focusProperty(unit.slug)
+                                }}
+                              >
+                                {unit.propertyName}
+                              </button>
+                              <button
+                                type="button"
+                                className={styles.copyAddress}
+                                aria-label={`Copy address for ${unit.propertyName}`}
+                                title="Copy full address"
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  void copyText(fullAddress(unit), 'Address copied').then((copied) => {
+                                    if (copied) setCopiedAddress(unit.slug)
+                                  })
+                                }}
+                              >
+                                {copiedAddress === unit.slug ? <CheckIcon /> : <CopyIcon />}
+                              </button>
+                            </span>
+                            <span className={styles.city}>{placeName(unit)}</span>
+                          </td>
+                          <td className={styles.num}>{bedsLabel(unit.beds)}</td>
+                          <td className={styles.num}>{unit.baths ?? '—'}</td>
+                          <td className={`${styles.num} ${styles.rent}`}>{money(unit.rent)}</td>
+                          <td
+                            className={`${styles.num} ${styles.rent}`}
+                            title={unit.netEffective === unit.rent ? undefined : 'Net effective on a 12-month lease'}
                           >
-                            <td>
-                              {canExpand ? (
-                                <button
-                                  type="button"
-                                  className={styles.expander}
-                                  aria-expanded={open}
-                                  aria-label={open ? `Hide description for ${unit.unit}` : `Show description for ${unit.unit}`}
-                                  onClick={(event) => {
-                                    event.stopPropagation()
-                                    toggleRow(key)
-                                  }}
-                                >
-                                  {open ? '▾' : '▸'}
-                                </button>
-                              ) : null}
-                            </td>
-                            <td>
-                              <input
-                                className={styles.check}
-                                type="checkbox"
-                                checked={selected.has(key)}
-                                onClick={(event) => event.stopPropagation()}
-                                onChange={() => toggleUnit(key)}
-                                aria-label={`Select ${unit.unit} at ${unit.propertyName}`}
-                              />
-                            </td>
-                            <td className={styles.compactCell}>
-                              <span className={styles.propertyName}>
-                                <button
-                                  type="button"
-                                  className={styles.propertyButton}
-                                  onClick={(event) => {
-                                    event.stopPropagation()
-                                    focusProperty(unit.slug)
-                                  }}
-                                >
-                                  {unit.propertyName}
-                                </button>
-                                <button
-                                  type="button"
-                                  className={styles.copyAddress}
-                                  aria-label={`Copy address for ${unit.propertyName}`}
-                                  title="Copy full address"
-                                  onClick={(event) => {
-                                    event.stopPropagation()
-                                    void copyText(fullAddress(unit), 'Address copied').then((copied) => {
-                                      if (copied) setCopiedAddress(unit.slug)
-                                    })
-                                  }}
-                                >
-                                  {copiedAddress === unit.slug ? <CheckIcon /> : <CopyIcon />}
-                                </button>
-                              </span>
-                              <span className={styles.city}>{unit.city}</span>
-                            </td>
-                            <td className={styles.num}>{bedsLabel(unit.beds)}</td>
-                            <td className={styles.num}>{unit.baths ?? '—'}</td>
-                            <td className={`${styles.num} ${styles.rent}`}>{money(unit.rent)}</td>
-                            <td className={`${styles.num} ${styles.rent}`} title={unit.netEffective === unit.rent ? undefined : 'Net effective on a 12-month lease'}>
-                              {money(unit.netEffective)}
-                            </td>
-                            <td className={styles.num} title={unit.netEffective === unit.rent ? undefined : 'Net effective rent per bedroom'}>
-                              {money(unit.netPerBedroom)}
-                            </td>
-                            <td className={special ? styles.special : styles.num}>{special ? 'Yes' : 'No'}</td>
-                            <td className={available === 'Now' ? styles.now : styles.num}>{available}</td>
-                            <td className={unit.inUnitLaundry ? styles.now : styles.num}>{laundryLabel(unit.inUnitLaundry, unit.sharedLaundry)}</td>
-                            <td className={unit.pets === 'yes' ? styles.now : styles.num} title={unit.petsNote || undefined}>
-                              {petsLabel(unit.pets)}
-                            </td>
-                            <td className={unit.parking === 'free' ? styles.now : styles.num} title={unit.parkingNote || undefined}>
-                              {parkingLabel(unit.parking)}
-                            </td>
-                            <td className={styles.num}>{unit.sqft ? unit.sqft.toLocaleString() : '—'}</td>
-                            <td className={styles.unitName}>{unit.unit || 'Unit'}</td>
-                            {located && <td className={styles.num}>{unit.distance == null ? '—' : `${unit.distance.toFixed(1)} mi`}</td>}
-                            <td>
-                              <a
-                                className={styles.apply}
-                                href={onsiteListingUrl(unit.propertyId)}
-                                target="_blank"
-                                rel="noreferrer"
-                                aria-label={`On-Site page for ${unit.propertyName}`}
-                                onClick={(event) => event.stopPropagation()}
-                              >
-                                Page
-                              </a>
-                            </td>
-                            <td>
-                              <a
-                                className={styles.apply}
-                                href={unit.galmanUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                onClick={(event) => event.stopPropagation()}
-                              >
-                                Page
-                              </a>
+                            {money(unit.netEffective)}
+                          </td>
+                          <td className={styles.num} title={unit.netEffective === unit.rent ? undefined : 'Net effective rent per bedroom'}>
+                            {money(unit.netPerBedroom)}
+                          </td>
+                          <td className={special ? styles.special : styles.num}>{special ? 'Yes' : 'No'}</td>
+                          <td className={available === 'Now' ? styles.now : styles.num}>{available}</td>
+                          <td className={unit.inUnitLaundry ? styles.now : styles.num}>{laundryLabel(unit.inUnitLaundry, unit.sharedLaundry)}</td>
+                          <td className={unit.pets === 'yes' ? styles.now : styles.num} title={unit.petsNote || undefined}>
+                            {petsLabel(unit.pets)}
+                          </td>
+                          <td className={unit.parking === 'free' ? styles.now : styles.num} title={unit.parkingNote || undefined}>
+                            {parkingLabel(unit.parking)}
+                          </td>
+                          <td className={styles.num}>{unit.sqft ? unit.sqft.toLocaleString() : '—'}</td>
+                          <td className={styles.unitName}>{unit.unit || 'Unit'}</td>
+                          {located && <td className={styles.num}>{unit.distance == null ? '—' : `${unit.distance.toFixed(1)} mi`}</td>}
+                          <td>
+                            <a
+                              className={styles.apply}
+                              href={onsiteListingUrl(unit.propertyId)}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`On-Site page for ${unit.propertyName}`}
+                              onClick={(event) => event.stopPropagation()}
+                            >
+                              Page
+                            </a>
+                          </td>
+                          <td>
+                            <a
+                              className={styles.apply}
+                              href={unit.galmanUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={(event) => event.stopPropagation()}
+                            >
+                              Page
+                            </a>
+                          </td>
+                        </tr>
+                        {open && (
+                          <tr className={styles.detailRow}>
+                            <td colSpan={columns}>
+                              <div className={styles.detail}>
+                                <p className={styles.detailMeta}>
+                                  {[unit.address, unit.city, unit.state, unit.zip].filter(Boolean).join(', ')}
+                                  {unit.floorPlan ? ` · ${unit.floorPlan}` : ''}
+                                </p>
+                                {special ? <p className={styles.detailSpecial}>{special.label}</p> : null}
+                                {unit.description ? <p className={styles.detailText}>{unit.description}</p> : null}
+                              </div>
                             </td>
                           </tr>
-                          {open && (
-                            <tr className={styles.detailRow}>
-                              <td colSpan={columns}>
-                                <div className={styles.detail}>
-                                  <p className={styles.detailMeta}>
-                                    {[unit.address, unit.city, unit.state, unit.zip].filter(Boolean).join(', ')}
-                                    {unit.floorPlan ? ` · ${unit.floorPlan}` : ''}
-                                  </p>
-                                  {special ? <p className={styles.detailSpecial}>{special.label}</p> : null}
-                                  {unit.description ? <p className={styles.detailText}>{unit.description}</p> : null}
-                                </div>
-                              </td>
-                            </tr>
-                          )}
-                        </Fragment>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <CardList
-                units={visible}
-                selected={selected}
-                located={located}
-                onToggle={toggleUnit}
-                onFocusProperty={focusProperty}
-                onHover={setHoverSlug}
-              />
-            )}
-          </section>
-        </div>
+                        )}
+                      </Fragment>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <CardList
+              units={visible}
+              selected={selected}
+              located={located}
+              onToggle={toggleUnit}
+              onFocusProperty={focusProperty}
+              onHover={setHoverSlug}
+            />
+          )}
+        </section>
       </div>
     </div>
   )
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className={styles.stat}>
-      <span>{label}</span>
-      <b>{value}</b>
-    </div>
-  )
-}
-
-function SortHeader({
-  label,
-  sort,
-  filters,
-  onSort,
-}: {
-  label: string
-  sort: SortKey
-  filters: Filters
-  onSort: (sort: SortKey) => void
-}) {
+function SortHeader({ label, sort, filters, onSort }: { label: string; sort: SortKey; filters: Filters; onSort: (sort: SortKey) => void }) {
   const active = filters.sort === sort
   return (
     <th aria-sort={active ? (filters.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
@@ -1225,41 +1156,6 @@ function SortHeader({
         {active ? (filters.dir === 'asc' ? ' ↑' : ' ↓') : ''}
       </button>
     </th>
-  )
-}
-
-function PropertyGroup({
-  title,
-  properties,
-  counts,
-  selected,
-  onToggle,
-}: {
-  title: string
-  properties: PropertyRecord[]
-  counts: Map<string, number>
-  selected: string[]
-  onToggle: (slug: string) => void
-}) {
-  if (!properties.length) return null
-  const ordered = [...properties].sort((left, right) => left.name.localeCompare(right.name))
-  return (
-    <div>
-      <div className={styles.regionLabel}>{title}</div>
-      {ordered.map((property) => {
-        const count = counts.get(property.slug) || 0
-        return (
-          <label key={property.slug} className={styles.propertyRow}>
-            <input className={styles.check} type="checkbox" checked={selected.includes(property.slug)} onChange={() => onToggle(property.slug)} />
-            <span>
-              {property.name}
-              <small>{property.city || property.address}</small>
-            </span>
-            <em>{count}</em>
-          </label>
-        )
-      })}
-    </div>
   )
 }
 
@@ -1293,7 +1189,7 @@ function PropertyJump({
   const query = (draft ?? '').trim().toLowerCase()
   const matches = query
     ? properties
-        .filter((property) => `${property.name} ${property.city} ${property.address}`.toLowerCase().includes(query))
+        .filter((property) => `${property.name} ${placeName(property)} ${property.city} ${property.address}`.toLowerCase().includes(query))
         .sort((left, right) => {
           const leftStart = left.name.toLowerCase().startsWith(query) ? 0 : 1
           const rightStart = right.name.toLowerCase().startsWith(query) ? 0 : 1
@@ -1338,7 +1234,13 @@ function PropertyJump({
           }}
         />
         {shown && (
-          <button type="button" className={styles.jumpClear} onMouseDown={(event) => event.preventDefault()} onClick={onClear} aria-label="Clear property filter">
+          <button
+            type="button"
+            className={styles.jumpClear}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={onClear}
+            aria-label="Clear property filter"
+          >
             ×
           </button>
         )}
@@ -1355,7 +1257,7 @@ function PropertyJump({
                 onClick={() => onChoose(property.slug)}
               >
                 {property.name}
-                <span className={styles.hint}>{property.city}</span>
+                <span className={styles.hint}>{placeName(property)}</span>
               </button>
             ))}
           </div>
@@ -1376,17 +1278,50 @@ function ActiveChips({
 }) {
   const chips: { key: string; label: string; clear: () => void }[] = []
   if (filters.lat != null) {
-    chips.push({ key: 'near', label: filters.near ? `${filters.near} · ${filters.radius} mi` : `${filters.radius} mi radius`, clear: onClearNear })
+    chips.push({
+      key: 'near',
+      label: filters.near ? `${filters.near} · ${filters.radius} mi` : `${filters.radius} mi radius`,
+      clear: onClearNear,
+    })
   }
   if (filters.beds.length) {
     const label = filters.beds.map((bed) => (bed === 0 ? 'Studio' : bed === 3 ? '3+' : `${bed} bed`)).join(', ')
-    chips.push({ key: 'beds', label, clear: () => onChange((current) => ({ ...current, beds: [] })) })
+    chips.push({
+      key: 'beds',
+      label,
+      clear: () => onChange((current) => ({ ...current, beds: [] })),
+    })
   }
-  if (filters.min != null) chips.push({ key: 'min', label: `At least ${money(filters.min)}`, clear: () => onChange((current) => ({ ...current, min: null })) })
-  if (filters.max != null) chips.push({ key: 'max', label: `Up to ${money(filters.max)}`, clear: () => onChange((current) => ({ ...current, max: null })) })
-  if (filters.baths != null) chips.push({ key: 'baths', label: `${filters.baths}+ baths`, clear: () => onChange((current) => ({ ...current, baths: null })) })
-  if (filters.sqft != null) chips.push({ key: 'sqft', label: `${filters.sqft.toLocaleString()}+ sq ft`, clear: () => onChange((current) => ({ ...current, sqft: null })) })
-  if (filters.by) chips.push({ key: 'by', label: `By ${formatDate(filters.by) === 'Now' ? 'today' : formatDate(filters.by)}`, clear: () => onChange((current) => ({ ...current, by: '' })) })
+  if (filters.min != null)
+    chips.push({
+      key: 'min',
+      label: `At least ${money(filters.min)}`,
+      clear: () => onChange((current) => ({ ...current, min: null })),
+    })
+  if (filters.max != null)
+    chips.push({
+      key: 'max',
+      label: `Up to ${money(filters.max)}`,
+      clear: () => onChange((current) => ({ ...current, max: null })),
+    })
+  if (filters.baths != null)
+    chips.push({
+      key: 'baths',
+      label: `${filters.baths}+ baths`,
+      clear: () => onChange((current) => ({ ...current, baths: null })),
+    })
+  if (filters.sqft != null)
+    chips.push({
+      key: 'sqft',
+      label: `${filters.sqft.toLocaleString()}+ sq ft`,
+      clear: () => onChange((current) => ({ ...current, sqft: null })),
+    })
+  if (filters.by)
+    chips.push({
+      key: 'by',
+      label: `By ${formatDate(filters.by) === 'Now' ? 'today' : formatDate(filters.by)}`,
+      clear: () => onChange((current) => ({ ...current, by: '' })),
+    })
   if (filters.region !== 'all') {
     chips.push({
       key: 'region',
@@ -1398,12 +1333,43 @@ function ActiveChips({
     chips.push({
       key: `county-${county}`,
       label: `${county} County`,
-      clear: () => onChange((current) => ({ ...current, counties: current.counties.filter((value) => value !== county) })),
+      clear: () =>
+        onChange((current) => ({
+          ...current,
+          counties: current.counties.filter((value) => value !== county),
+        })),
     })
   }
-  if (filters.q.trim()) chips.push({ key: 'q', label: filters.q.trim(), clear: () => onChange((current) => ({ ...current, q: '' })) })
-  if (filters.favorites) chips.push({ key: 'favorites', label: 'Favorites', clear: () => onChange((current) => ({ ...current, favorites: false })) })
-  if (filters.laundry) chips.push({ key: 'laundry', label: 'In-unit laundry', clear: () => onChange((current) => ({ ...current, laundry: false })) })
+  if (filters.q.trim())
+    chips.push({
+      key: 'q',
+      label: filters.q.trim(),
+      clear: () => onChange((current) => ({ ...current, q: '' })),
+    })
+  if (filters.favorites)
+    chips.push({
+      key: 'favorites',
+      label: 'Favorites',
+      clear: () => onChange((current) => ({ ...current, favorites: false })),
+    })
+  if (filters.laundry)
+    chips.push({
+      key: 'laundry',
+      label: 'In-unit laundry',
+      clear: () => onChange((current) => ({ ...current, laundry: false })),
+    })
+  if (filters.pets)
+    chips.push({
+      key: 'pets',
+      label: 'Pets',
+      clear: () => onChange((current) => ({ ...current, pets: false })),
+    })
+  if (filters.freeParking)
+    chips.push({
+      key: 'parking',
+      label: 'Free parking',
+      clear: () => onChange((current) => ({ ...current, freeParking: false })),
+    })
   if (filters.props.length) {
     chips.push({
       key: 'props',
@@ -1458,12 +1424,7 @@ function CardList({
       {groups.map((group) => {
         const first = group[0]
         return (
-          <article
-            key={first.slug}
-            className={styles.card}
-            onMouseEnter={() => onHover(first.slug)}
-            onMouseLeave={() => onHover(null)}
-          >
+          <article key={first.slug} className={styles.card} onMouseEnter={() => onHover(first.slug)} onMouseLeave={() => onHover(null)}>
             <header className={styles.cardHead}>
               <div>
                 <h3>
@@ -1472,7 +1433,7 @@ function CardList({
                   </button>
                 </h3>
                 <p>
-                  {[first.address, first.city].filter(Boolean).join(', ')}
+                  {[first.address, placeName(first)].filter(Boolean).join(', ')}
                   {located && first.distance != null ? ` · ${first.distance.toFixed(1)} mi` : ''}
                 </p>
               </div>
@@ -1491,7 +1452,13 @@ function CardList({
               const special = unitSpecial(unit.description)
               return (
                 <div key={key} className={styles.cardUnit}>
-                  <input className={styles.check} type="checkbox" checked={selected.has(key)} onChange={() => onToggle(key)} aria-label={`Select ${unit.unit}`} />
+                  <input
+                    className={styles.check}
+                    type="checkbox"
+                    checked={selected.has(key)}
+                    onChange={() => onToggle(key)}
+                    aria-label={`Select ${unit.unit}`}
+                  />
                   <div>
                     <div className={styles.unitName}>{unit.unit || 'Unit'}</div>
                     {special && <div className={styles.special}>{special.label}</div>}

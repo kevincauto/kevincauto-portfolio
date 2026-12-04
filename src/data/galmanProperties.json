@@ -19,7 +19,8 @@
     "parking": "unknown",
     "parkingNote": "Galman lists off-street parking and does not say it is free.",
     "pets": "yes",
-    "petsNote": "Pets welcome. Breed and weight restrictions apply."
+    "petsNote": "Pets welcome. Breed and weight restrictions apply.",
+    "neighborhood": "Mount Airy"
   },
   {
     "slug": "algon-flats",
@@ -41,7 +42,8 @@
     "parking": "unknown",
     "parkingNote": "Galman lists on-site parking and does not say it is free.",
     "pets": "yes",
-    "petsNote": "Cats and dogs are welcome."
+    "petsNote": "Cats and dogs are welcome.",
+    "neighborhood": "Northeast"
   },
   {
     "slug": "canterbury-apartments",
@@ -63,7 +65,8 @@
     "parking": "unknown",
     "parkingNote": "Galman lists designated garages and does not say they are free.",
     "pets": "some",
-    "petsNote": "Galman says the community is pet friendly in select homes."
+    "petsNote": "Galman says the community is pet friendly in select homes.",
+    "neighborhood": "Mount Airy"
   },
   {
     "slug": "chestnut-terrace",
@@ -85,7 +88,8 @@
     "parking": "unknown",
     "parkingNote": "Galman does not say whether off-street parking is free.",
     "pets": "some",
-    "petsNote": "Pets are welcome in selected apartments."
+    "petsNote": "Pets are welcome in selected apartments.",
+    "neighborhood": "Mount Airy"
   },
   {
     "slug": "coventry-apartments",
@@ -107,7 +111,8 @@
     "parking": "unknown",
     "parkingNote": "Galman does not say whether off-street parking is free.",
     "pets": "cats",
-    "petsNote": "Cats are allowed. Dogs are not listed."
+    "petsNote": "Cats are allowed. Dogs are not listed.",
+    "neighborhood": "Northeast"
   },
   {
     "slug": "donna-court",
@@ -129,7 +134,8 @@
     "parking": "unknown",
     "parkingNote": "Galman does not say whether off-street parking is free.",
     "pets": "yes",
-    "petsNote": "Cats and dogs are welcome."
+    "petsNote": "Cats and dogs are welcome.",
+    "neighborhood": "Roxborough"
   },
   {
     "slug": "dupont-towers",
@@ -151,7 +157,8 @@
     "parking": "free",
     "parkingNote": "One free assigned space in a gated lot.",
     "pets": "cats",
-    "petsNote": "Cats are allowed. Dogs are not listed."
+    "petsNote": "Cats are allowed. Dogs are not listed.",
+    "neighborhood": "Roxborough"
   },
   {
     "slug": "exeter-village",
@@ -195,7 +202,8 @@
     "parking": "unknown",
     "parkingNote": "Galman does not say whether off-street parking is free.",
     "pets": "cats",
-    "petsNote": "Cats are allowed. Dogs are not listed."
+    "petsNote": "Cats are allowed. Dogs are not listed.",
+    "neighborhood": "Northeast"
   },
   {
     "slug": "gail-court-apartments",
@@ -217,7 +225,8 @@
     "parking": "unknown",
     "parkingNote": "Galman lists an on-site lot and does not say it is free.",
     "pets": "yes",
-    "petsNote": "Cats and small dogs under 35 pounds."
+    "petsNote": "Cats and small dogs under 35 pounds.",
+    "neighborhood": "Northeast"
   },
   {
     "slug": "green-valley-manor",
@@ -261,7 +270,8 @@
     "parking": "unknown",
     "parkingNote": "Galman does not say whether off-street parking is free.",
     "pets": "cats",
-    "petsNote": "Cats are allowed. Dogs are not listed."
+    "petsNote": "Cats are allowed. Dogs are not listed.",
+    "neighborhood": "Northeast"
   },
   {
     "slug": "hillside-apartments",
@@ -349,7 +359,8 @@
     "parking": "free",
     "parkingNote": "Galman lists free on-site parking.",
     "pets": "yes",
-    "petsNote": "Cats and dogs are welcome."
+    "petsNote": "Cats and dogs are welcome.",
+    "neighborhood": "Roxborough"
   },
   {
     "slug": "lions-gate-apartments",
@@ -371,7 +382,8 @@
     "parking": "unknown",
     "parkingNote": "Galman lists assigned and off-street parking and does not say it is free.",
     "pets": "yes",
-    "petsNote": "Pets welcome. 35 lb weight limit."
+    "petsNote": "Pets welcome. 35 lb weight limit.",
+    "neighborhood": "Northeast"
   },
   {
     "slug": "lolas-place",
@@ -481,7 +493,8 @@
     "parking": "unknown",
     "parkingNote": "Galman does not say whether off-street parking is free.",
     "pets": "yes",
-    "petsNote": "Cats and small dogs under 35 pounds."
+    "petsNote": "Cats and small dogs under 35 pounds.",
+    "neighborhood": "Northeast"
   },
   {
     "slug": "plymouth-flats",
@@ -569,7 +582,8 @@
     "parking": "free",
     "parkingNote": "Galman lists free on-site parking.",
     "pets": "yes",
-    "petsNote": "Pet-friendly community. Breed and weight restrictions apply."
+    "petsNote": "Pet-friendly community. Breed and weight restrictions apply.",
+    "neighborhood": "Roxborough"
   },
   {
     "slug": "ridgeview-apartments",
@@ -591,7 +605,8 @@
     "parking": "free",
     "parkingNote": "Free gated lot. Two unassigned spaces. A permit is required.",
     "pets": "some",
-    "petsNote": "Galman marks pets as select homes. The overview also calls the community pet-friendly."
+    "petsNote": "Galman marks pets as select homes. The overview also calls the community pet-friendly.",
+    "neighborhood": "Roxborough"
   },
   {
     "slug": "rock-hill-apartments",
@@ -613,7 +628,8 @@
     "parking": "free",
     "parkingNote": "Galman lists free on-site parking.",
     "pets": "yes",
-    "petsNote": "Cats and dogs. Breed restrictions apply."
+    "petsNote": "Cats and dogs. Breed restrictions apply.",
+    "neighborhood": "Manayunk"
   },
   {
     "slug": "sedgwick-station",
@@ -635,7 +651,8 @@
     "parking": "unknown",
     "parkingNote": "Galman lists off-street parking and does not say it is free.",
     "pets": "yes",
-    "petsNote": "Cats and dogs are welcome."
+    "petsNote": "Cats and dogs are welcome.",
+    "neighborhood": "Mount Airy"
   },
   {
     "slug": "spruce-court-apartments",
@@ -679,7 +696,8 @@
     "parking": "unknown",
     "parkingNote": "Galman does not say whether off-street parking is free.",
     "pets": "yes",
-    "petsNote": "Pets welcome. Breed and weight restrictions apply."
+    "petsNote": "Pets welcome. Breed and weight restrictions apply.",
+    "neighborhood": "Mount Airy"
   },
   {
     "slug": "the-edge-at-yardley",
@@ -745,7 +763,8 @@
     "parking": "paid",
     "parkingNote": "Reserved parking is an extra fee.",
     "pets": "cats",
-    "petsNote": "Cats are allowed. Dogs are not listed."
+    "petsNote": "Cats are allowed. Dogs are not listed.",
+    "neighborhood": "Mount Airy"
   },
   {
     "slug": "plaza-apartments",
@@ -789,7 +808,8 @@
     "parking": "free",
     "parkingNote": "Free on-site parking, first come. Two spaces. A permit is required.",
     "pets": "some",
-    "petsNote": "Galman says cats and dogs are welcome in select homes."
+    "petsNote": "Galman says cats and dogs are welcome in select homes.",
+    "neighborhood": "Roxborough"
   },
   {
     "slug": "valley-forge-towers",
@@ -833,6 +853,7 @@
     "parking": "unknown",
     "parkingNote": "Galman lists off-street and reserved gated parking and does not say it is free.",
     "pets": "yes",
-    "petsNote": "Pet friendly."
+    "petsNote": "Pet friendly.",
+    "neighborhood": "West Philly"
   }
 ]

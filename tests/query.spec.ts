@@ -1,4 +1,4 @@
-import { DEFAULT_PROPERTIES, applyQuery, defaultFilters, filtersFromSearchParams, filtersToQuery, summarize, type Filters } from '@/lib/galman/query'
+import { DEFAULT_PROPERTIES, applyQuery, defaultFilters, filtersFromSearchParams, filtersToQuery, summarize, toClientText, type Filters } from '@/lib/galman/query'
 import type { UnitRecord } from '@/lib/galman/types'
 
 function unit(overrides: Partial<UnitRecord>): UnitRecord {
@@ -168,6 +168,64 @@ describe('applyQuery', () => {
     const sorted = applyQuery(withUnknown, filters({ sort: 'ppsf', dir: 'asc' }))
     expect(sorted.at(-1)?.unit).toBe('Z9')
     expect(sorted[0].pricePerSqft).toBeLessThan(sorted[1].pricePerSqft as number)
+  })
+
+  it('copies a short text a client can read', () => {
+    const nextYear = new Date().getFullYear() + 1
+    const listed = applyQuery(
+      [
+        unit({
+          unitId: 'c',
+          unit: 'C01',
+          rent: 1470,
+          beds: 1,
+          slug: 'rock-hill-apartments',
+          propertyName: 'Rock Hill Apartments',
+          address: '209 Rock St',
+          city: 'Philadelphia',
+          neighborhood: 'Manayunk',
+          availableDate: '2020-01-01',
+          description: 'special Holiday Savings! One Month FREE!',
+          galmanUrl: 'https://galmangroup.com/property/rock-hill-apartments/',
+        }),
+        unit({
+          unitId: 'f',
+          unit: 'F01',
+          rent: 1655,
+          beds: 2,
+          slug: 'rock-hill-apartments',
+          propertyName: 'Rock Hill Apartments',
+          address: '209 Rock St',
+          city: 'Philadelphia',
+          neighborhood: 'Manayunk',
+          availableDate: `${nextYear}-01-03`,
+          description: 'Updated kitchen with a long description that should stay out of the text.',
+          galmanUrl: 'https://galmangroup.com/property/rock-hill-apartments/',
+        }),
+      ],
+      filters()
+    )
+
+    expect(toClientText(listed, filters())).toBe(`Rock Hill Apartments — Manayunk
+209 Rock St
+1 bed, $1,470, available now, 1 month free
+2 beds, $1,655, available Jan 3, ${nextYear}
+https://galmangroup.com/property/rock-hill-apartments/`)
+  })
+
+  it('keeps pets and free parking in the client text when those filters are on', () => {
+    const listed = applyQuery(
+      [
+        unit({ pets: 'yes', parking: 'free', laundry: 'all', description: 'Quartz counters' }),
+        unit({ unitId: '2', unit: 'B2', pets: 'cats', parking: 'paid', laundry: 'none', description: 'Patio' }),
+      ],
+      filters({ pets: true, freeParking: true, laundry: true })
+    )
+    expect(listed.map((item) => item.unit)).toEqual(['A1'])
+    expect(toClientText(listed, filters({ pets: true, freeParking: true, laundry: true }))).toContain(
+      'In-unit laundry, pets welcome, free parking'
+    )
+    expect(toClientText(listed, filters())).not.toContain('pets welcome')
   })
 
   it('summarizes the median and the cheapest unit of each size', () => {

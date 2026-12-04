@@ -3,7 +3,6 @@ import { laundryLabel, unitHasInUnitLaundry } from '@/lib/galman/laundry'
 import { parkingLabel } from '@/lib/galman/parking'
 import { petsLabel } from '@/lib/galman/pets'
 import { netEffectiveRent, unitSpecial } from '@/lib/galman/specials'
-import { onsiteListingUrl } from '@/lib/onsite/listingUrl'
 import type { UnitRecord } from '@/lib/galman/types'
 
 export const SORTS = ['rent', 'net', 'netb', 'ppb', 'ppsf', 'beds', 'sqft', 'available', 'distance', 'property'] as const
@@ -30,6 +29,8 @@ export type Filters = {
   radius: number
   near: string
   laundry: boolean
+  pets: boolean
+  freeParking: boolean
   favorites: boolean
 }
 
@@ -73,6 +74,8 @@ export const defaultFilters: Filters = {
   radius: 5,
   near: '',
   laundry: false,
+  pets: false,
+  freeParking: false,
   favorites: true,
 }
 
@@ -122,6 +125,8 @@ export function filtersFromSearchParams(params: URLSearchParams): Filters {
     radius: Math.min(25, Math.max(0.5, num(params.get('mi')) ?? 5)),
     near: params.get('near') || '',
     laundry: params.get('wd') === '1',
+    pets: params.get('pets') === '1',
+    freeParking: params.get('park') === '1',
     favorites: params.get('fav') === '1' || (params.get('fav') !== '0' && !explicitProps && rawProps !== 'all'),
   }
 }
@@ -149,6 +154,8 @@ export function filtersToQuery(filters: Filters): string {
     if (filters.near) params.set('near', filters.near)
   }
   if (filters.laundry) params.set('wd', '1')
+  if (filters.pets) params.set('pets', '1')
+  if (filters.freeParking) params.set('park', '1')
   if (!filters.favorites) params.set('fav', '0')
   return params.toString()
 }
@@ -171,6 +178,8 @@ export function activeFilterCount(filters: Filters): number {
   if (filters.q.trim()) count += 1
   if (filters.lat != null && filters.lng != null) count += 1
   if (filters.laundry) count += 1
+  if (filters.pets) count += 1
+  if (filters.freeParking) count += 1
   return count
 }
 
@@ -270,12 +279,15 @@ export function matches(unit: ListedUnit, filters: Filters): boolean {
   if (filters.props.length && !filters.props.includes(unit.slug)) return false
   if (hasLocation(filters) && (unit.distance == null || unit.distance > filters.radius + 0.001)) return false
   if (filters.laundry && !unit.inUnitLaundry) return false
+  if (filters.pets && unit.pets !== 'yes') return false
+  if (filters.freeParking && unit.parking !== 'free') return false
   const terms = filters.q.toLowerCase().split(/[^a-z0-9.]+/).filter((term) => term.length > 1 || /\d/.test(term))
   if (terms.length) {
     const haystack = [
       unit.propertyName,
       unit.address,
       unit.city,
+      unit.neighborhood,
       unit.county,
       unit.unit,
       unit.floorPlan,
@@ -391,6 +403,7 @@ export function toCsv(units: ListedUnit[]): string {
     'Property',
     'Address',
     'City',
+    'Neighborhood',
     'State',
     'Zip',
     'County',
@@ -423,6 +436,7 @@ export function toCsv(units: ListedUnit[]): string {
         unit.propertyName,
         unit.address,
         unit.city,
+        unit.neighborhood ?? '',
         unit.state,
         unit.zip,
         unit.county,
@@ -455,31 +469,24 @@ export function toCsv(units: ListedUnit[]): string {
   return lines.join('\n')
 }
 
-export function toClientText(units: ListedUnit[], filters: Filters): string {
-  const lines: string[] = ['Available Galman apartments']
-  if (filters.lat != null && filters.lng != null) {
-    lines.push(filters.near ? `Near ${filters.near} · within ${filters.radius} miles` : `Within ${filters.radius} miles of the pin`)
-  }
-  const bits: string[] = []
-  if (filters.beds.length) {
-    bits.push(
-      filters.beds
-        .map((bed) => (bed === 0 ? 'studio' : bed === 3 ? '3+ bedrooms' : `${bed} bedroom${bed === 1 ? '' : 's'}`))
-        .join(' or ')
-    )
-  }
-  if (filters.min != null) bits.push(`at least ${money(filters.min)}`)
-  if (filters.max != null) bits.push(`up to ${money(filters.max)}`)
-  if (filters.baths != null) bits.push(`${filters.baths}+ baths`)
-  if (filters.sqft != null) bits.push(`${filters.sqft.toLocaleString()}+ sq ft`)
-  if (filters.by) bits.push(`available by ${formatDate(filters.by)}`)
-  if (filters.q.trim()) bits.push(`matching "${filters.q.trim()}"`)
-  if (filters.laundry) bits.push('in-unit laundry')
-  if (filters.counties.length) bits.push(filters.counties.map((county) => `${county} County`).join(' or '))
-  if (filters.favorites) bits.push('favorites')
-  if (bits.length) lines.push(bits.join(' · '))
-  lines.push(`${units.length} unit${units.length === 1 ? '' : 's'}`, '')
+function clientWhen(iso: string): string {
+  const shown = formatDate(iso)
+  if (shown === 'Now') return 'available now'
+  if (shown === '—') return 'date unknown'
+  const thisYear = `, ${new Date().getFullYear()}`
+  return `available ${shown.endsWith(thisYear) ? shown.slice(0, -thisYear.length) : shown}`
+}
 
+function clientPerks(filters: Filters): string {
+  const perks: string[] = []
+  if (filters.laundry) perks.push('in-unit laundry')
+  if (filters.pets) perks.push('pets welcome')
+  if (filters.freeParking) perks.push('free parking')
+  if (!perks.length) return ''
+  return perks[0].charAt(0).toUpperCase() + perks[0].slice(1) + (perks.length > 1 ? `, ${perks.slice(1).join(', ')}` : '')
+}
+
+export function toClientText(units: ListedUnit[], filters: Filters): string {
   const groups: ListedUnit[][] = []
   const index = new Map<string, ListedUnit[]>()
   for (const unit of units) {
@@ -492,40 +499,24 @@ export function toClientText(units: ListedUnit[], filters: Filters): string {
     }
   }
 
+  const blocks: string[] = []
   for (const group of groups) {
     const first = group[0]
-    const cityLine = [first.city, first.state].filter(Boolean).join(', ')
-    const place = [first.address, [cityLine, first.zip].filter(Boolean).join(' '), first.county ? `${first.county} County` : '']
-      .filter(Boolean)
-      .join(', ')
-    const distance = first.distance == null ? '' : ` · ${first.distance.toFixed(1)} mi`
-    lines.push(`${first.propertyName}${distance}`)
-    if (place) lines.push(place)
+    const where = first.neighborhood || first.city
+    const miles = first.distance == null ? '' : ` (${first.distance.toFixed(1)} mi)`
+    const lines = [`${where ? `${first.propertyName} — ${where}` : first.propertyName}${miles}`]
+    if (first.address) lines.push(first.address)
+    const perks = clientPerks(filters)
+    if (perks) lines.push(perks)
     for (const unit of group) {
-      const size = [
-        bedsPhrase(unit.beds),
-        unit.baths != null ? `${unit.baths} bath${unit.baths === 1 ? '' : 's'}` : '',
-        unit.sqft ? `${unit.sqft.toLocaleString()} sq ft` : '',
-      ]
-        .filter(Boolean)
-        .join(' · ')
-      const laundry = unit.inUnitLaundry ? ' · in-unit laundry' : ''
-      const parking = unit.parking === 'free' ? ' · free off-street parking' : unit.parking === 'paid' ? ' · paid parking' : ''
-      const pets = unit.pets === 'yes' ? ' · pets welcome' : unit.pets === 'cats' ? ' · cats only' : ' · pets in select homes'
       const special = unitSpecial(unit.description)
-      const deal = special ? ` · ${special.label}` : ''
-      const net =
-        unit.netEffective === unit.rent
-          ? ''
-          : ` · net ${money(unit.netEffective)}${unit.beds != null && unit.beds > 0 ? ` (${money(unit.netPerBedroom)}/bed)` : ''}`
-      lines.push(`• ${unit.unit || 'Unit'} · ${size} · ${money(unit.rent)}${deal}${net}${laundry}${parking}${pets} · available ${formatDate(unit.availableDate)}`)
-      if (unit.description) lines.push(`  ${unit.description}`)
+      const deal = special ? `, ${special.label.replaceAll(' · ', ', ')}` : ''
+      lines.push(`${bedsPhrase(unit.beds)}, ${money(unit.rent)}, ${clientWhen(unit.availableDate)}${deal}`)
     }
-    lines.push(first.galmanUrl, onsiteListingUrl(first.propertyId), '')
+    if (first.galmanUrl) lines.push(first.galmanUrl)
+    blocks.push(lines.join('\n'))
   }
-
-  lines.push('Rents and dates come from On-Site and can change.')
-  return lines.join('\n').trim()
+  return blocks.join('\n\n')
 }
 
 export function todayIso(): string {
